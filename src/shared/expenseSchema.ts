@@ -195,3 +195,17 @@ const monthSchema = z
 export const periodQuerySchema = z
   .object({ from: monthSchema, to: monthSchema })
   .refine(isPeriodWithinMax, { path: ["to"], error: "OUT_OF_RANGE" });
+
+/**
+ * 카테고리별 목록 쿼리 (`GET /api/expenses?from=&to=&category=&sort=&cursor=`).
+ * category는 카테고리 값(`FOOD`), 없으면 전체. sort가 없으면 최신순. cursor는 풀기 전 문자열
+ */
+export const categoryListQuerySchema = z
+  .object({
+    from: monthSchema,
+    to: monthSchema,
+    category: z.enum(categoryValues, { error: "INVALID" }).optional(),
+    sort: z.enum(["latest", "amount"], { error: "INVALID" }).default("latest"),
+    cursor: z.string().optional(),
+  })
+  .refine(isPeriodWithinMax, { path: ["to"], error: "OUT_OF_RANGE" });

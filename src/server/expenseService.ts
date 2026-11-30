@@ -8,14 +8,17 @@ import {
 } from "@/lib/date";
 import { buildSeriesRows } from "@/lib/seriesUtils";
 import { prisma } from "@/server/db";
+import {
+  convertListItem,
+  LIST_ITEM_SELECT,
+  toListSeries,
+} from "@/server/listService";
 import { extendContinuousSeries } from "@/server/seriesService";
 import type {
   CreatedExpense,
   CreateExpenseType,
   ExpenseDetail,
   ExpenseListItem,
-  ExpenseListSeriesType,
-  SeriesKindType,
 } from "@/types/expenseTypes";
 
 /**
@@ -77,19 +80,6 @@ export const createExpense = async (
   return { id: first.id, date: first.date };
 };
 
-/** 목록 항목의 반복 정보. 할부에 총 회차가 없으면 깨진 데이터라 에러를 낸다 */
-const toListSeries = (
-  series: { id: string; type: SeriesKindType; totalCount: number | null },
-  seq: number,
-): ExpenseListSeriesType => {
-  const { id, type, totalCount } = series;
-  if (type === "RECURRING") return { type, seq, totalCount };
-  if (totalCount === null) {
-    throw new Error(`할부 묶음에 총 회차가 없습니다: ${id}`);
-  }
-  return { type, seq, totalCount };
-};
-
 /** 하루 기록 목록 (데이터 아키텍처 6장 SC-03 하루 목록). 등록 순 */
 export const getDayExpenses = async (
   userId: string,
@@ -100,21 +90,9 @@ export const getDayExpenses = async (
   const rows = await prisma.expense.findMany({
     where: { userId, date: convertToDbDate(date) },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      id: true,
-      date: true,
-      title: true,
-      category: true,
-      amount: true,
-      seq: true,
-      series: { select: { id: true, type: true, totalCount: true } },
-    },
+    select: LIST_ITEM_SELECT,
   });
-  return rows.map(({ series, seq, ...row }) => ({
-    ...row,
-    date: convertToDateStr(row.date),
-    ...(series && seq !== null ? { series: toListSeries(series, seq) } : {}),
-  }));
+  return rows.map(convertListItem);
 };
 
 /** 기록 1건 + 반복 정보 (데이터 아키텍처 6장 SC-08, `GET /api/expenses/:id`). 없거나 남의 기록이면 null */

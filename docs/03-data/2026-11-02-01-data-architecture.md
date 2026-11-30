@@ -236,7 +236,7 @@ Better Auth 기본 스키마(`user`, `session`, `account`, `verification`)를 Pr
 
 ## 6. 조회·집계
 
-목록은 50건씩 커서로 나눠 받는다. 커서는 정렬 키를 묶은 불투명 문자열이다.
+목록은 50건씩 커서로 나눠 받는다. 커서는 마지막 항목의 정렬 키(최신순 `date`·`id`, 큰 금액순 `amount`·`date`·`id`)를 묶은 불투명 문자열(base64url JSON)이다. 깨졌거나 정렬과 맞지 않는 커서는 400 VALIDATION(`fields.cursor`)이다.
 
 | 화면  | 조회                            | 조건·정렬                                                                                                                   |
 | ----- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -356,7 +356,8 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 | `GET /api/expenses/:id/scope` | `scope`, `n?`, `date?` (바꾼 날짜)                                   | `{ remaining, affected: { count, fromMonth, toMonth, continuous } }`       | SC-09 미리보기    |
 | `GET /api/cron/extend`        | 헤더 `Authorization: Bearer CRON_SECRET`                             | `{ series, created }`                                                      | 정기 작업         |
 
-- 목록 항목: `{ id, date, title, category, amount, content?, series?: { type, seq, totalCount } }`. 검색에는 `content`를 넣고, 다른 목록에는 넣지 않는다.
+- 목록 항목: `{ id, date, title, category, amount, content?, series?: { type, seq, totalCount } }`.
+- `GET /api/expenses`의 `category`는 카테고리 값(`FOOD`)이다. 없으면 전체, `sort`가 없으면 `latest`. 화면 주소의 `category`는 소문자(`food`)다 (화면 명세 SC-04). 검색에는 `content`를 넣고, 다른 목록에는 넣지 않는다.
 - `scope`: `{ type: "one" | "after" | "count", n? }`. 반복 없는 기록은 `one`만.
 
 ### 8-2. 등록 요청

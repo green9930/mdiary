@@ -1,9 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 
+import CategoryExpenseList from "@/components/categories/CategoryExpenseList";
+import CategoryFilterChips from "@/components/categories/CategoryFilterChips";
 import CategoryShareChart from "@/components/categories/CategoryShareChart";
 import IconButton from "@/components/elements/IconButton";
+import ExpenseDetailSheet from "@/components/expense/ExpenseDetailSheet";
 import PeriodDropdown from "@/components/period/PeriodDropdown";
 import PeriodPickerSheet from "@/components/period/PeriodPickerSheet";
 import EmptyState from "@/components/states/EmptyState";
@@ -12,9 +16,11 @@ import RefreshErrorBar from "@/components/states/RefreshErrorBar";
 import { SkeletonArea, SkeletonLine } from "@/components/states/Skeleton";
 import { useCategoriesQuery } from "@/hooks/useCategoriesQuery";
 import { useCategoryStats } from "@/hooks/useCategoryStats";
+import { useExpenseSheetQuery } from "@/hooks/useExpenseSheetQuery";
 import { runAfterLayerPops } from "@/hooks/useHistoryLayer";
 import { formatAmount } from "@/lib/amount";
 import { monthOf } from "@/lib/date";
+import { editExpensePath } from "@/lib/navigation";
 import { getQueryView } from "@/lib/queryView";
 import {
   ARIA_LABELS,
@@ -41,10 +47,14 @@ const StatsSkeleton = () => {
   );
 };
 
-// 카테고리별 (화면 명세 SC-04): 기간 드롭다운·[기간 선택] + 기간 요약 + 비중 그래프
+// 카테고리별 (화면 명세 SC-04): 기간 드롭다운·[기간 선택] + 기간 요약 + 비중 그래프 + 필터 칩 + 내역 목록.
+// 기간에 기록이 없으면 그래프·칩·목록 자리에 빈 상태 하나
 const CategoriesView = ({ today }: CategoriesViewProps) => {
   const thisMonth = monthOf(today);
-  const { query, setPeriod, setCategory } = useCategoriesQuery(thisMonth);
+  const router = useRouter();
+  const sheet = useExpenseSheetQuery();
+  const { query, setPeriod, setCategory, setSort } =
+    useCategoriesQuery(thisMonth);
   const period = { from: query.from, to: query.to };
   const statsQuery = useCategoryStats(period);
   const statsView = getQueryView(statsQuery);
@@ -86,11 +96,23 @@ const CategoriesView = ({ today }: CategoriesViewProps) => {
         {stats.count === 0 ? (
           <EmptyState message={STATE_TEXTS.noPeriodRecords} />
         ) : (
-          <CategoryShareChart
-            stats={stats}
-            selected={query.category}
-            onSelect={setCategory}
-          />
+          <>
+            <CategoryShareChart
+              stats={stats}
+              selected={query.category}
+              onSelect={setCategory}
+            />
+            <CategoryFilterChips
+              selected={query.category}
+              onSelect={setCategory}
+            />
+            <CategoryExpenseList
+              query={query}
+              stats={stats}
+              onSortChange={setSort}
+              onSelect={sheet.open}
+            />
+          </>
         )}
       </>
     );
@@ -119,6 +141,13 @@ const CategoriesView = ({ today }: CategoriesViewProps) => {
         thisMonth={thisMonth}
         onApply={(target) => setPicked({ ...target })}
         onClose={() => setPickerOpen(false)}
+      />
+      <ExpenseDetailSheet
+        expenseId={sheet.expenseId}
+        onClose={sheet.close}
+        onEdit={(id) =>
+          sheet.handleAfterClose(() => router.push(editExpensePath(id)))
+        }
       />
     </main>
   );

@@ -39,8 +39,13 @@ const DayExpenseList = ({
         <h2 className="text-body-strong text-text01">
           {formatDayHeading(date, today)}
         </h2>
-        <p className="text-caption text-text02">
-          {items.length > 0 ? `${count} · ${formatAmount(total)}` : count}
+        <p className="flex items-baseline gap-2 text-caption text-text02">
+          <span>{count}</span>
+          {items.length > 0 && (
+            <span className="font-bold text-primary tabular-nums">
+              {formatAmount(total)}
+            </span>
+          )}
         </p>
       </div>
       {items.length > 0 ? (

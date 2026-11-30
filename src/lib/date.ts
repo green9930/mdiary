@@ -33,6 +33,12 @@ export const formatLongDate = (date: string) => {
 export const formatFullDate = (date: string) =>
   `${formatLongDate(date)} (${WEEKDAY_LABELS[toUtc(date).getUTCDay()]})`;
 
+/** 목록 항목의 날짜: `10.18`, withYear면 `2025.10.18` (화면 명세 공통 규약 날짜 표시) */
+export const formatListDate = (date: string, withYear: boolean) => {
+  const [year, month, day] = date.split("-").map(Number);
+  return withYear ? `${year}.${month}.${day}` : `${month}.${day}`;
+};
+
 /** from 달에서 to 달까지 몇 달 뒤인지 (앞이면 음수) */
 export const monthDiff = (from: string, to: string) =>
   (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 +

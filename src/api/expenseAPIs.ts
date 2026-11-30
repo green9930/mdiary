@@ -1,4 +1,5 @@
 import { apiFetch } from "@/api/apiClient";
+import type { CategoriesQuery } from "@/lib/categoriesUtils";
 import type {
   CreatedExpense,
   CreateExpenseRequestType,
@@ -58,3 +59,16 @@ export const getScopePreview = (id: string, scope: ScopeType, date?: string) =>
       ...(date ? { date } : {}),
     })}`,
   );
+
+/** 카테고리별 목록 한 장 (데이터 아키텍처 8-1 `GET /api/expenses?from=`). cursor가 null이면 첫 장 */
+export const getCategoryExpenses = (
+  { from, to, category, sort }: CategoriesQuery,
+  cursor: string | null,
+) => {
+  const params = new URLSearchParams({ from, to, sort });
+  if (category) params.set("category", category);
+  if (cursor) params.set("cursor", cursor);
+  return apiFetch<{ items: ExpenseListItem[]; nextCursor: string | null }>(
+    `/api/expenses?${params}`,
+  );
+};

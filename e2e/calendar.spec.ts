@@ -55,12 +55,14 @@ test.describe("월간 달력 (화면 명세 SC-03)", () => {
     await expect(
       page.getByRole("button", { name: "2031년 3월 연·월 선택" }),
     ).toBeVisible();
-    await expect(page.getByText("1,092,300원", { exact: true })).toBeVisible();
+    await expect(
+      page.locator("header").getByText("1,092,300원", { exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "2031년 3월 14일 (금) 1,092,300원" }),
     ).toContainText("109.2만");
     await expect(page.getByText("2031년 3월 14일 (금)")).toBeVisible();
-    await expect(page.getByText("2건 · 1,092,300원")).toBeVisible();
+    await expect(page.getByText("2건", { exact: true })).toBeVisible();
     const items = page.getByRole("listitem");
     await expect(items.nth(0)).toContainText("달력 점심");
     await expect(items.nth(1)).toContainText("달력 저녁");

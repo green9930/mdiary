@@ -108,7 +108,9 @@ describe("CalendarView (화면 명세 SC-03)", () => {
     expect(
       screen.getByRole("button", { name: "2026년 10월 10일 (토) 1,080,000원" }),
     ).toHaveTextContent("108만");
-    expect(await screen.findByText("2건 · 21,300원")).toBeInTheDocument();
+    expect((await screen.findByText("2건")).parentElement).toHaveTextContent(
+      "2건21,300원",
+    );
     expect(screen.getByText("넷플릭스")).toBeInTheDocument();
     expect(screen.getByText("정기")).toBeInTheDocument();
   });

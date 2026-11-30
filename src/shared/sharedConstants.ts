@@ -149,12 +149,12 @@ export const SORT_TEXTS = {
 
 /** 카테고리별 집계 문구 (화면 명세 SC-04) */
 export const STATS_TEXTS = {
-  /** 기간 요약: `총지출 · 42건` */
-  summary: (count: number) => `총지출 · ${count}${UNITS.count}`,
+  /** 기간 요약: `총지출 42건` */
+  summary: (count: number) => `총지출 ${count}${UNITS.count}`,
   all: "전체",
-  /** 목록 요약: `전체 · 42건 · 1,234,500원` (금액은 쉼표·원을 붙인 문자열) */
-  listSummary: (label: string, count: number, total: string) =>
-    `${label} · ${count}${UNITS.count} · ${total}`,
+  /** 목록 요약의 칩·건수: `전체 42건`. 합계 금액은 따로 붙인다 */
+  listSummary: (label: string, count: number) =>
+    `${label} ${count}${UNITS.count}`,
   /** 비중이 0.1% 미만 */
   belowTenth: "<0.1%",
 } as const;

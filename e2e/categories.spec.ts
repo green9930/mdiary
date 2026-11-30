@@ -9,11 +9,12 @@ const create = async (
   date: string,
   category: string,
   amount: number,
+  title = "카테고리 기록",
 ) => {
   const response = await page.request.post("/api/expenses", {
     data: {
       date,
-      title: "카테고리 기록",
+      title,
       category,
       amount,
       content: null,
@@ -39,20 +40,21 @@ test.describe("카테고리별 (화면 명세 SC-04)", () => {
     await expect(
       page.getByRole("button", { name: "기간: 2036년 1월 ~ 2036년 3월" }),
     ).toBeVisible();
-    await expect(page.getByText("총지출 · 2건")).toBeVisible();
+    await expect(page.getByText("총지출 2건")).toBeVisible();
     await expect(
       page.getByRole("list", { name: "카테고리별 비중" }),
     ).toHaveText(/생활70\.0%70,000원식비30\.0%30,000원/);
 
-    await page.getByRole("button", { name: /^식비/ }).click();
+    const chart = page.getByRole("list", { name: "카테고리별 비중" });
+    await chart.getByRole("button", { name: /^식비/ }).click();
     await expect(page).toHaveURL(/category=food/);
-    await expect(page.getByRole("button", { name: /^식비/ })).toHaveAttribute(
+    await expect(chart.getByRole("button", { name: /^식비/ })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
 
     await page.reload();
-    await expect(page.getByRole("button", { name: /^식비/ })).toHaveAttribute(
+    await expect(chart.getByRole("button", { name: /^식비/ })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -87,5 +89,62 @@ test.describe("카테고리별 (화면 명세 SC-04)", () => {
     await expect(
       page.getByRole("button", { name: "기간: 이번 달" }),
     ).toBeVisible();
+  });
+
+  test("칩으로 거르고, 큰 금액순으로 바꾸며, 항목을 누르면 상세 시트가 열린다", async ({
+    page,
+  }) => {
+    await create(page, "2036-08-01", "FOOD", 3000, "칩 점심");
+    await create(page, "2036-08-20", "FOOD", 9000, "칩 저녁");
+    await create(page, "2036-08-10", "LIVING", 50000, "칩 월세");
+
+    await page.goto("/categories?from=2036-08&to=2036-08&sort=latest");
+    const items = page.getByRole("button", { name: /^칩 / });
+    await expect(items).toHaveText([/칩 저녁/, /칩 월세/, /칩 점심/]);
+
+    await page
+      .getByRole("group", { name: "카테고리 필터" })
+      .getByRole("button", { name: "식비" })
+      .click();
+    await expect(page).toHaveURL(/category=food/);
+    await expect(page.getByText("식비 2건", { exact: true })).toBeVisible();
+    await expect(items).toHaveText([/칩 저녁/, /칩 점심/]);
+
+    await page.getByRole("button", { name: "정렬: 최신순" }).click();
+    await page.getByRole("option", { name: "큰 금액순" }).click();
+    await expect(page).toHaveURL(/sort=amount/);
+    await expect(items).toHaveText([/칩 저녁/, /칩 점심/]);
+
+    await page
+      .getByRole("group", { name: "카테고리 필터" })
+      .getByRole("button", { name: "교육" })
+      .click();
+    await expect(
+      page.getByText("해당 기간 내 교육 기록이 없습니다."),
+    ).toBeVisible();
+
+    await page
+      .getByRole("group", { name: "카테고리 필터" })
+      .getByRole("button", { name: "전체" })
+      .click();
+    await items.first().click();
+    const sheet = page.getByRole("dialog", { name: "기록 상세" });
+    await expect(sheet).toBeVisible();
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/sort=amount/);
+  });
+
+  test("목록 끝까지 내리면 50건 뒤를 이어 불러온다", async ({ page }) => {
+    test.slow();
+    for (let i = 1; i <= 55; i += 1)
+      await create(page, "2036-09-01", "ETC", i, `스크롤 ${i}`);
+
+    await page.goto("/categories?from=2036-09&to=2036-09&sort=amount");
+    const items = page.getByRole("button", { name: /^스크롤 / });
+    await expect(items).toHaveCount(50);
+    await items.last().scrollIntoViewIfNeeded();
+    await expect(items).toHaveCount(55);
+    await expect(items.last()).toContainText("스크롤 1");
   });
 });

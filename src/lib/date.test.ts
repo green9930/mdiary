@@ -10,6 +10,7 @@ import {
   defaultDateOf,
   formatDayHeading,
   formatFullDate,
+  formatListDate,
   formatLongDate,
   formatMonth,
   formatMonthNumber,
@@ -225,5 +226,13 @@ describe("countMonths", () => {
     expect(countMonths("2026-11", "2027-02")).toBe(4);
     expect(countMonths("2026-11", "2026-11")).toBe(1);
     expect(countMonths("2026-12", "2026-11")).toBe(0);
+  });
+});
+
+describe("formatListDate (화면 명세 공통 규약 날짜 표시 · 목록 항목의 날짜)", () => {
+  it("`10.18`, 여러 해에 걸친 목록이면 `2025.10.18`. 앞 0은 붙이지 않는다", () => {
+    expect(formatListDate("2026-10-18", false)).toBe("10.18");
+    expect(formatListDate("2026-09-01", false)).toBe("9.1");
+    expect(formatListDate("2025-10-18", true)).toBe("2025.10.18");
   });
 });

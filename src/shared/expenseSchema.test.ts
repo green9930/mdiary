@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  categoryListQuerySchema,
   createExpenseSchema,
   deleteExpenseSchema,
   fieldErrorCodes,
@@ -255,5 +256,43 @@ describe("periodQuerySchema (`GET /api/stats`·`GET /api/expenses?from=`)", () =
     expect(errorsOf({ from: "2021-10", to: "2026-10" })).toEqual({
       to: "OUT_OF_RANGE",
     });
+  });
+});
+
+describe("categoryListQuerySchema (`GET /api/expenses?from=`)", () => {
+  const parse = (query: Record<string, string>) =>
+    categoryListQuerySchema.safeParse({
+      from: "2026-10",
+      to: "2026-10",
+      ...query,
+    });
+
+  it("기간·카테고리·정렬·커서를 읽고, 정렬이 없으면 최신순", () => {
+    expect(parse({}).data).toEqual({
+      from: "2026-10",
+      to: "2026-10",
+      sort: "latest",
+    });
+    expect(
+      parse({ category: "FOOD", sort: "amount", cursor: "abc" }).data,
+    ).toEqual({
+      from: "2026-10",
+      to: "2026-10",
+      category: "FOOD",
+      sort: "amount",
+      cursor: "abc",
+    });
+  });
+
+  it("없는 카테고리·정렬, 60개월 초과는 그 필드 오류", () => {
+    const errorsOf = (query: Record<string, string>) => {
+      const result = parse(query);
+      return result.success ? {} : fieldErrorCodes(result.error);
+    };
+    expect(errorsOf({ category: "food", sort: "price" })).toEqual({
+      category: "INVALID",
+      sort: "INVALID",
+    });
+    expect(errorsOf({ from: "2021-10" })).toEqual({ to: "OUT_OF_RANGE" });
   });
 });

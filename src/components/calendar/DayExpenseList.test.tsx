@@ -50,7 +50,9 @@ describe("DayExpenseList (화면 명세 SC-03 선택한 날짜의 목록)", () =
   it("요약에 날짜·건수·합계를 보여준다", () => {
     renderList(items);
     expect(screen.getByText("10월 18일 (일)")).toBeInTheDocument();
-    expect(screen.getByText("3건 · 121,300원")).toBeInTheDocument();
+    expect(screen.getByText("3건").parentElement).toHaveTextContent(
+      "3건121,300원",
+    );
   });
 
   it("다른 해의 날짜는 연도를 붙인다", () => {
