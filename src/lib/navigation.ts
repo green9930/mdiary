@@ -3,6 +3,7 @@ import {
   convertCategorySlug,
 } from "@/lib/categoriesUtils";
 import { monthOf } from "@/lib/date";
+import type { SearchQuery } from "@/lib/searchUtils";
 import { PATHS, URL_PARAMS } from "@/shared/sharedConstants";
 
 /**
@@ -36,6 +37,25 @@ export const categoriesPath = (
   params.set(URL_PARAMS.sort, sort);
   if (expense) params.set(URL_PARAMS.expense, expense);
   return `${PATHS.categories}?${params}`;
+};
+
+/**
+ * 검색 주소 (`/search?q=쿠팡&from=2025-11&to=2026-10`, 전체 기간은 `&period=all`).
+ * 검색어는 있을 때만 담는다. expense를 주면 그 기록의 상세 시트가 열린 주소다
+ */
+export const searchPath = (
+  { q, period }: SearchQuery,
+  expense?: string | null,
+) => {
+  const params = new URLSearchParams();
+  if (q !== null) params.set(URL_PARAMS.keyword, q);
+  if (period === "all") params.set(URL_PARAMS.period, period);
+  else {
+    params.set(URL_PARAMS.from, period.from);
+    params.set(URL_PARAMS.to, period.to);
+  }
+  if (expense) params.set(URL_PARAMS.expense, expense);
+  return `${PATHS.search}?${params}`;
 };
 
 /** 그 날짜로 여는 등록 화면 주소 (`/expenses/new?date=2026-10-19`) */

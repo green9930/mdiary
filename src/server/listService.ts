@@ -8,6 +8,8 @@ import { LIST_RULES } from "@/shared/expenseConstants";
 import type {
   ExpenseListItem,
   ExpenseListSeriesType,
+  Period,
+  SearchResultPage,
   SeriesKindType,
 } from "@/types/expenseTypes";
 
@@ -52,6 +54,27 @@ export const convertListItem = ({
   ...(series && seq !== null ? { series: toListSeries(series, seq) } : {}),
 });
 
+// 기간: 시작 달 1일 ~ 끝 달 말일 (데이터 아키텍처 6장)
+const periodWhere = ({ from, to }: Period) => ({
+  gte: convertToDbDate(`${from}-01`),
+  lt: convertToDbDate(`${addMonths(to, 1)}-01`),
+});
+
+// 한 건 더 받은 행에서 한 장과 다음 장 커서를 만든다
+const toPage = <T extends ExpenseListItem>(items: T[], withAmount: boolean) => {
+  const page = items.slice(0, LIST_RULES.pageSize);
+  const last = page.at(-1);
+  const nextCursor =
+    items.length > LIST_RULES.pageSize && last
+      ? encodeListCursor({
+          date: last.date,
+          id: last.id,
+          ...(withAmount ? { amount: last.amount } : {}),
+        })
+      : null;
+  return { items: page, nextCursor };
+};
+
 // 커서 다음부터: 정렬 키가 커서보다 작은 행
 const afterCursor = (
   cursor: ListCursor,
@@ -84,10 +107,7 @@ export const getCategoryExpenses = async (
   const rows = await prisma.expense.findMany({
     where: {
       userId,
-      date: {
-        gte: convertToDbDate(`${from}-01`),
-        lt: convertToDbDate(`${addMonths(to, 1)}-01`),
-      },
+      date: periodWhere({ from, to }),
       ...(category ? { category } : {}),
       ...(cursor ? afterCursor(cursor, byAmount) : {}),
     },
@@ -101,15 +121,59 @@ export const getCategoryExpenses = async (
     select: LIST_ITEM_SELECT,
   });
 
-  const items = rows.slice(0, LIST_RULES.pageSize).map(convertListItem);
-  const last = items.at(-1);
-  const nextCursor =
-    rows.length > LIST_RULES.pageSize && last
-      ? encodeListCursor({
-          date: last.date,
-          id: last.id,
-          ...(byAmount ? { amount: last.amount } : {}),
-        })
-      : null;
-  return { items, nextCursor };
+  return toPage(rows.map(convertListItem), byAmount);
+};
+
+// LIKE 특수문자(`\`·`%`·`_`)를 글자 그대로 찾도록 이스케이프한다. Prisma contains는 이스케이프하지 않는다
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+
+/**
+ * 검색 (데이터 아키텍처 6장 SC-05, `GET /api/search`). 기간 안에서 제목 또는 내용에 검색어가 들어간 기록,
+ * `date DESC, id DESC` 50건씩. 대소문자는 무시하고 `%`·`_`·`\`는 글자 그대로 찾는다.
+ * 첫 장(cursor 없음)에만 일치 기록 전체의 건수·합계를 붙인다. 계속 반복은 끝 달까지 먼저 연장한다 (5-4)
+ */
+export const getSearchExpenses = async (
+  userId: string,
+  { q, from, to }: Period & { q: string },
+  cursor: ListCursor | null,
+): Promise<SearchResultPage> => {
+  await extendContinuousSeries({ userId, untilMonth: to });
+  const keyword = escapeLike(q);
+  const where: Prisma.ExpenseWhereInput = {
+    userId,
+    date: periodWhere({ from, to }),
+    OR: [
+      { title: { contains: keyword, mode: "insensitive" } },
+      { content: { contains: keyword, mode: "insensitive" } },
+    ],
+  };
+  const [rows, summary] = await Promise.all([
+    prisma.expense.findMany({
+      where: cursor ? { AND: [where, afterCursor(cursor, false)] } : where,
+      orderBy: [{ date: "desc" }, { id: "desc" }],
+      take: LIST_RULES.pageSize + 1,
+      select: { ...LIST_ITEM_SELECT, content: true },
+    }),
+    cursor
+      ? null
+      : prisma.expense.aggregate({
+          where,
+          _count: { _all: true },
+          _sum: { amount: true },
+        }),
+  ]);
+
+  const page = toPage(
+    rows.map(({ content, ...row }) => ({ ...convertListItem(row), content })),
+    false,
+  );
+  return summary
+    ? {
+        ...page,
+        summary: {
+          count: summary._count._all,
+          total: summary._sum.amount ?? 0,
+        },
+      }
+    : page;
 };

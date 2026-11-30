@@ -5,6 +5,7 @@ import {
   formatPeriodLabel,
   isPeriodWithinMax,
   matchQuickPeriod,
+  resolvePeriodQuery,
 } from "@/lib/periodUtils";
 
 describe("convertQuickPeriod (화면 명세 공통 정책값 · 최근 N개월)", () => {
@@ -66,5 +67,40 @@ describe("isPeriodWithinMax (화면 명세 공통 정책값 · 카테고리별 �
     expect(isPeriodWithinMax({ from: "2021-11", to: "2026-10" })).toBe(true);
     expect(isPeriodWithinMax({ from: "2021-10", to: "2026-10" })).toBe(false);
     expect(isPeriodWithinMax({ from: "2026-11", to: "2026-10" })).toBe(false);
+  });
+});
+
+describe("isPeriodWithinMax: 한도 지정 (화면 명세 SC-05 기간 선택은 한도 없음)", () => {
+  it("한도가 무한이면 시작 ≤ 끝만 본다", () => {
+    expect(
+      isPeriodWithinMax({ from: "2020-01", to: "2099-12" }, Infinity),
+    ).toBe(true);
+    expect(
+      isPeriodWithinMax({ from: "2026-11", to: "2026-10" }, Infinity),
+    ).toBe(false);
+  });
+});
+
+describe("resolvePeriodQuery (화면 명세 공통 규약 · 상태를 URL에 둔다)", () => {
+  it("시작·끝이 맞는 달이고 한도 안이면 그 기간", () => {
+    expect(resolvePeriodQuery("2025-11", "2026-10")).toEqual({
+      from: "2025-11",
+      to: "2026-10",
+    });
+  });
+
+  it("하나라도 없거나 잘못됐으면 null", () => {
+    expect(resolvePeriodQuery(null, "2026-10")).toBeNull();
+    expect(resolvePeriodQuery("2026-10", null)).toBeNull();
+    expect(resolvePeriodQuery("2026-13", "2026-10")).toBeNull();
+    expect(resolvePeriodQuery("2026-11", "2026-10")).toBeNull();
+  });
+
+  it("기본 한도는 60개월, 한도를 넘기면 null", () => {
+    expect(resolvePeriodQuery("2021-10", "2026-10")).toBeNull();
+    expect(resolvePeriodQuery("2021-10", "2026-10", Infinity)).toEqual({
+      from: "2021-10",
+      to: "2026-10",
+    });
   });
 });

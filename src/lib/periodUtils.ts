@@ -1,4 +1,4 @@
-import { addMonths, countMonths, formatMonth } from "@/lib/date";
+import { addMonths, countMonths, formatMonth, isValidMonth } from "@/lib/date";
 import { CATEGORY_PERIOD_RULES } from "@/shared/expenseConstants";
 import { PERIOD_TEXTS } from "@/shared/sharedConstants";
 import type { Period } from "@/types/expenseTypes";
@@ -31,8 +31,28 @@ export const formatPeriodLabel = (period: Period, thisMonth: string) => {
     : PERIOD_TEXTS.range(formatMonth(period.from), formatMonth(period.to));
 };
 
-/** 시작 ≤ 끝이고 최대 60개월인지 (화면 명세 공통 정책값 · 카테고리별 조회 기간) */
-export const isPeriodWithinMax = ({ from, to }: Period) => {
+/**
+ * 시작 ≤ 끝이고 maxMonths 이하인지. 기본 한도는 카테고리별 조회 최대 60개월 (화면 명세 공통 정책값).
+ * 검색은 한도가 없어 Infinity를 넘긴다
+ */
+export const isPeriodWithinMax = (
+  { from, to }: Period,
+  maxMonths: number = CATEGORY_PERIOD_RULES.maxMonths,
+) => {
   const months = countMonths(from, to);
-  return months >= 1 && months <= CATEGORY_PERIOD_RULES.maxMonths;
+  return months >= 1 && months <= maxMonths;
 };
+
+/** URL 쿼리의 시작·끝 달을 기간으로. 하나라도 없거나 잘못됐거나 한도를 넘으면 null (부르는 쪽이 기본값을 쓴다) */
+export const resolvePeriodQuery = (
+  from: string | null,
+  to: string | null,
+  maxMonths?: number,
+): Period | null =>
+  from !== null &&
+  to !== null &&
+  isValidMonth(from) &&
+  isValidMonth(to) &&
+  isPeriodWithinMax({ from, to }, maxMonths)
+    ? { from, to }
+    : null;

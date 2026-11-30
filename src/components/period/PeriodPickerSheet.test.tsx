@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import PeriodPickerSheet from "@/components/period/PeriodPickerSheet";
 import { resetHistoryLayers } from "@/hooks/useHistoryLayer";
 
-const setup = (period = { from: "2026-08", to: "2026-10" }) => {
+const setup = (
+  period = { from: "2026-08", to: "2026-10" },
+  maxMonths?: number,
+) => {
   const onApply = vi.fn();
   const onClose = vi.fn();
   render(
@@ -13,6 +16,7 @@ const setup = (period = { from: "2026-08", to: "2026-10" }) => {
       open
       period={period}
       thisMonth="2026-10"
+      maxMonths={maxMonths}
       onApply={onApply}
       onClose={onClose}
     />,
@@ -59,8 +63,8 @@ describe("PeriodPickerSheet (화면 명세 SC-04 기간 선택 바텀시트, 와
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("60개월을 넘으면 [적용]이 비활성이고 이유를 보여준다", async () => {
-    setup({ from: "2021-11", to: "2026-10" });
+  it("한도(60개월)를 넘으면 [적용]이 비활성이고 이유를 보여준다", async () => {
+    setup({ from: "2021-11", to: "2026-10" }, 60);
     expect(button("적용")).toBeEnabled();
     expect(
       screen.queryByText("최대 5년까지 조회할 수 있습니다."),
@@ -73,5 +77,17 @@ describe("PeriodPickerSheet (화면 명세 SC-04 기간 선택 바텀시트, 와
     expect(
       screen.getByText("최대 5년까지 조회할 수 있습니다."),
     ).toBeInTheDocument();
+  });
+
+  it("한도가 없으면 60개월을 넘어도 적용한다 (화면 명세 SC-05)", async () => {
+    const { onApply } = setup({ from: "2021-11", to: "2026-10" });
+    await userEvent.click(button("이전 해"));
+    await userEvent.click(button("10월"));
+
+    expect(
+      screen.queryByText("최대 5년까지 조회할 수 있습니다."),
+    ).not.toBeInTheDocument();
+    await userEvent.click(button("적용"));
+    expect(onApply).toHaveBeenCalledWith({ from: "2020-10", to: "2026-10" });
   });
 });

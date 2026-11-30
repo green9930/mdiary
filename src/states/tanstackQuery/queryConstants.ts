@@ -43,4 +43,6 @@ export const QUERY_RULES = {
   monthTotalsStaleTime: 5 * 60 * 1000,
   /** 범위 N을 입력하고 이만큼 멈추면 미리보기를 요청한다 (ms) */
   scopePreviewDelay: 300,
+  /** 검색어 입력을 이만큼 멈추면 자동 검색한다 (ms, 화면 명세 SC-05) */
+  searchDelay: 300,
 } as const;

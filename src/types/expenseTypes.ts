@@ -99,6 +99,24 @@ export interface ExpenseListItem {
   series?: ExpenseListSeriesType;
 }
 
+/** 검색 결과 항목: 목록 항목 + 내용 (내용 일치 줄을 그린다, 화면 명세 SC-05) */
+export interface SearchResultItem extends ExpenseListItem {
+  content: string | null;
+}
+
+/** 검색 결과의 건수·합계: 기간 안 일치 기록 전체 기준 (불러온 50건이 아니라) */
+export interface SearchSummary {
+  count: number;
+  total: number;
+}
+
+/** 검색 결과 한 장 (`GET /api/search`). summary는 첫 장에만 */
+export interface SearchResultPage {
+  items: SearchResultItem[];
+  nextCursor: string | null;
+  summary?: SearchSummary;
+}
+
 /** 한 달의 날짜별 합계·월 합계 (`GET /api/calendar`) */
 export interface MonthTotals {
   total: number;
@@ -111,6 +129,9 @@ export interface Period {
   from: string;
   to: string;
 }
+
+/** 검색 기간 (화면 명세 SC-05): 시작·끝 달 또는 전체 기간(2020년 1월 ~ 이번 달) */
+export type SearchPeriodType = Period | "all";
 
 /** 목록 정렬 (화면 명세 SC-04): 최신순 · 큰 금액순 */
 export type ListSortType = "latest" | "amount";

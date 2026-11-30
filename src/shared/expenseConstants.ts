@@ -54,6 +54,12 @@ export const CATEGORY_PERIOD_RULES = {
   quickMonths: [1, 3, 6, 12], // 기간 드롭다운의 빠른 선택: 이번 달을 포함한 N개월
 } as const;
 
+/** 검색 규칙 (화면 명세 공통 정책값 · 검색어·검색 기간, SC-05) */
+export const SEARCH_RULES = {
+  keywordMax: 50, // 검색어 최대 글자 수 (앞뒤 공백 제거 후)
+  defaultMonths: 12, // 기본 기간: 이번 달을 포함한 최근 1년
+} as const;
+
 /** 목록 규칙 (화면 명세 공통 정책값) */
 export const LIST_RULES = {
   pageSize: 50, // 카테고리별·검색 목록을 한 번에 불러오는 건수

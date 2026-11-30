@@ -22,6 +22,7 @@ import { formatAmount } from "@/lib/amount";
 import { monthOf } from "@/lib/date";
 import { editExpensePath } from "@/lib/navigation";
 import { getQueryView } from "@/lib/queryView";
+import { CATEGORY_PERIOD_RULES } from "@/shared/expenseConstants";
 import {
   ARIA_LABELS,
   PAGE_TITLES,
@@ -139,6 +140,7 @@ const CategoriesView = ({ today }: CategoriesViewProps) => {
         open={pickerOpen}
         period={period}
         thisMonth={thisMonth}
+        maxMonths={CATEGORY_PERIOD_RULES.maxMonths}
         onApply={(target) => setPicked({ ...target })}
         onClose={() => setPickerOpen(false)}
       />

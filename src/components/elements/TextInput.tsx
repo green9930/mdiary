@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
+import { type ReactNode, type Ref, useId } from "react";
 
 import CharCounter from "@/components/elements/CharCounter";
 import Field, { fieldMessageId } from "@/components/elements/Field";
@@ -24,6 +24,8 @@ interface TextInputProps {
   hint?: ReactNode;
   /** 글자 수 한도. 있으면 카운터를 보여 주고 한도에서 입력을 막는다 */
   maxLength?: number;
+  /** false면 한도에서 막기만 하고 카운터는 숨긴다 (검색 입력) */
+  showCounter?: boolean;
   /** 입력칸 오른쪽 안쪽의 단위 (원·개월·회) */
   unit?: string;
   /** 단위·카운터 뒤에 붙는 요소 (검색 지우기 버튼 등) */
@@ -37,6 +39,12 @@ interface TextInputProps {
   /** 없으면 자동으로 만든다. 라벨·오류 문구 연결에 쓴다 */
   id?: string;
   placeholder?: string;
+  /** 보이는 라벨이 없을 때 입력칸 이름 (검색 입력) */
+  "aria-label"?: string;
+  /** 키보드 엔터 키 모양 (검색 입력은 search) */
+  enterKeyHint?: "search";
+  /** 입력칸 요소 (포커스를 옮길 때) */
+  ref?: Ref<HTMLInputElement>;
   disabled?: boolean;
   /** 칸을 벗어날 때 (벗어날 때마다 검증하는 폼에서 쓴다) */
   onBlur?: () => void;
@@ -52,6 +60,7 @@ const TextInput = ({
   error,
   hint,
   maxLength,
+  showCounter = true,
   unit,
   trailing,
   action,
@@ -59,6 +68,9 @@ const TextInput = ({
   size = "lg",
   id,
   placeholder,
+  "aria-label": ariaLabel,
+  enterKeyHint,
+  ref,
   disabled = false,
   onBlur,
   onFocus,
@@ -81,9 +93,12 @@ const TextInput = ({
       )}
     >
       <input
+        ref={ref}
         id={inputId}
         value={value}
         placeholder={placeholder}
+        aria-label={ariaLabel}
+        enterKeyHint={enterKeyHint}
         inputMode={numeric ? "numeric" : undefined}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
@@ -96,7 +111,7 @@ const TextInput = ({
         onCompositionEnd={handlers.onCompositionEnd}
       />
       {unit && <span className="shrink-0 text-text02">{unit}</span>}
-      {maxLength !== undefined && (
+      {maxLength !== undefined && showCounter && (
         <CharCounter count={countChars(value)} max={maxLength} />
       )}
       {trailing}

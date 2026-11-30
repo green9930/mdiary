@@ -7,6 +7,7 @@ import {
   fieldErrorCodes,
   periodQuerySchema,
   scopePreviewQuerySchema,
+  searchQuerySchema,
   updateExpenseSchema,
 } from "@/shared/expenseSchema";
 
@@ -294,5 +295,65 @@ describe("categoryListQuerySchema (`GET /api/expenses?from=`)", () => {
       sort: "INVALID",
     });
     expect(errorsOf({ from: "2021-10" })).toEqual({ to: "OUT_OF_RANGE" });
+  });
+});
+
+describe("searchQuerySchema (`GET /api/search`, 데이터 아키텍처 8-1)", () => {
+  const parse = (query: Record<string, string>) =>
+    searchQuerySchema.safeParse(query);
+  const errorsOf = (query: Record<string, string>) => {
+    const result = parse(query);
+    return result.success ? {} : fieldErrorCodes(result.error);
+  };
+
+  it("검색어는 앞뒤 공백을 지우고, 기간은 시작·끝 달", () => {
+    expect(parse({ q: " 쿠팡 ", from: "2025-11", to: "2026-10" }).data).toEqual(
+      { q: "쿠팡", period: { from: "2025-11", to: "2026-10" } },
+    );
+  });
+
+  it("period=all이면 전체 기간, 커서는 문자열 그대로", () => {
+    expect(parse({ q: "쿠팡", period: "all", cursor: "abc" }).data).toEqual({
+      q: "쿠팡",
+      period: "all",
+      cursor: "abc",
+    });
+  });
+
+  it("직접 정한 기간은 60개월 한도가 없다", () => {
+    expect(parse({ q: "쿠팡", from: "2020-01", to: "2099-12" }).success).toBe(
+      true,
+    );
+  });
+
+  it("검색어가 없거나 공백뿐이면 REQUIRED, 50자를 넘으면 TOO_LONG", () => {
+    const period = { from: "2026-10", to: "2026-10" };
+    expect(errorsOf(period)).toEqual({ q: "REQUIRED" });
+    expect(errorsOf({ ...period, q: "  " })).toEqual({ q: "REQUIRED" });
+    expect(errorsOf({ ...period, q: "가".repeat(51) })).toEqual({
+      q: "TOO_LONG",
+    });
+  });
+
+  it("기간이 없거나 잘못되면 그 필드 오류", () => {
+    expect(errorsOf({ q: "쿠팡" })).toEqual({
+      from: "REQUIRED",
+      to: "REQUIRED",
+    });
+    expect(errorsOf({ q: "쿠팡", from: "2026-13", to: "2026-10" })).toEqual({
+      from: "INVALID",
+    });
+    expect(errorsOf({ q: "쿠팡", from: "2026-11", to: "2026-10" })).toEqual({
+      to: "OUT_OF_RANGE",
+    });
+  });
+
+  it("period는 all만, from·to와 함께 쓰지 않는다", () => {
+    expect(errorsOf({ q: "쿠팡", period: "year" })).toEqual({
+      period: "INVALID",
+    });
+    expect(
+      errorsOf({ q: "쿠팡", period: "all", from: "2026-10", to: "2026-10" }),
+    ).toEqual({ period: "INVALID" });
   });
 });

@@ -1,5 +1,4 @@
-import { isValidMonth } from "@/lib/date";
-import { isPeriodWithinMax } from "@/lib/periodUtils";
+import { resolvePeriodQuery } from "@/lib/periodUtils";
 import { CATEGORY_LIST } from "@/shared/expenseConstants";
 import { STATS_TEXTS } from "@/shared/sharedConstants";
 import type { CategoryType, ListSortType, Period } from "@/types/expenseTypes";
@@ -41,17 +40,11 @@ export const resolveCategoriesQuery = (
   input: CategoriesQueryInput,
   thisMonth: string,
 ): CategoriesQuery => {
-  const { from, to } = input;
-  const period =
-    from !== null &&
-    to !== null &&
-    isValidMonth(from) &&
-    isValidMonth(to) &&
-    isPeriodWithinMax({ from, to })
-      ? { from, to }
-      : { from: thisMonth, to: thisMonth };
   return {
-    ...period,
+    ...(resolvePeriodQuery(input.from, input.to) ?? {
+      from: thisMonth,
+      to: thisMonth,
+    }),
     category: input.category === null ? null : categoryOfSlug(input.category),
     sort: SORTS.find((sort) => sort === input.sort) ?? "latest",
   };

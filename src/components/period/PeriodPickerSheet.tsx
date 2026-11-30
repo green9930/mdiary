@@ -21,6 +21,8 @@ interface PeriodPickerSheetProps {
   /** 지금 조회 중인 기간. 열 때마다 이 값에서 시작한다 */
   period: Period;
   thisMonth: string;
+  /** 고를 수 있는 최대 개월 수. 없으면 한도 없음 (카테고리별 60, 검색은 없음) */
+  maxMonths?: number;
   /** [적용]: 고른 기간 */
   onApply: (period: Period) => void;
   onClose: () => void;
@@ -28,12 +30,13 @@ interface PeriodPickerSheetProps {
 
 type FieldType = "start" | "end";
 
-// 기간 선택 바텀시트 (화면 명세 SC-04 기간 선택 바텀시트, 와이어프레임 ⑦⑧).
+// 기간 선택 바텀시트 (화면 명세 SC-04 기간 선택 바텀시트, 와이어프레임 ⑦⑧, SC-05 ⑥).
 // 시작·끝 두 칸 중 하나를 골라 연도 이동 + 월 격자로 정한다. 빠른 선택은 드롭다운이 맡는다
 const PeriodPickerSheet = ({
   open,
   period,
   thisMonth,
+  maxMonths = Infinity,
   onApply,
   onClose,
 }: PeriodPickerSheetProps) => {
@@ -51,7 +54,7 @@ const PeriodPickerSheet = ({
     }
   }
 
-  const valid = isPeriodWithinMax(draft);
+  const valid = isPeriodWithinMax(draft, maxMonths);
 
   // 시작을 끝보다 뒤로 고르면 끝을 시작과 같게 맞춘다
   const select = (month: string) =>

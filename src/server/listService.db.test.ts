@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { decodeListCursor } from "@/server/cursorUtils";
 import { prisma } from "@/server/db";
-import { getCategoryExpenses } from "@/server/listService";
+import { getCategoryExpenses, getSearchExpenses } from "@/server/listService";
 import type { CategoryType, ListSortType } from "@/types/expenseTypes";
 
 const userId = "list-service-user";
@@ -15,6 +15,7 @@ interface Row {
   category?: CategoryType;
   owner?: string;
   title?: string;
+  content?: string;
 }
 
 // id는 v7이라 넣는 순서대로 커진다
@@ -26,6 +27,7 @@ const insert = async (rows: Row[]) => {
     title: row.title ?? "기록",
     category: row.category ?? "FOOD",
     amount: row.amount,
+    content: row.content ?? null,
   }));
   await prisma.expense.createMany({ data });
   return data.map(({ id }) => id);
@@ -215,6 +217,126 @@ describe("getCategoryExpenses (데이터 아키텍처 6장 SC-04 목록)", () =>
       { from: "2027-03", to: "2027-03", category: null, sort: "latest" },
       null,
     );
+    expect(page.items.map(({ date }) => date)).toEqual(["2027-03-10"]);
+  });
+});
+
+describe("getSearchExpenses (데이터 아키텍처 6장 SC-05 검색 목록·건수·합계)", () => {
+  const year = { from: "2025-11", to: "2026-10" };
+  const search = (q: string, period = year, cursor: string | null = null) =>
+    getSearchExpenses(
+      userId,
+      { q, ...period },
+      cursor === null ? null : decodeListCursor(cursor, "latest"),
+    );
+  const titlesOf = (page: Awaited<ReturnType<typeof search>>) =>
+    page.items.map(({ title }) => title);
+
+  it("제목 또는 내용에 들어간 기록을 날짜 내림차순으로. 대소문자 무시, 내용도 담는다", async () => {
+    await insert([
+      {
+        date: "2026-10-03",
+        amount: 1000,
+        title: "장보기",
+        content: "Coupang 프레시",
+      },
+      { date: "2026-10-12", amount: 2000, title: "쿠팡 COUPANG" },
+      { date: "2026-09-21", amount: 3000, title: "coupang" },
+      { date: "2026-10-05", amount: 4000, title: "점심" },
+      { date: "2025-10-31", amount: 5000, title: "coupang 기간 밖" },
+      { date: "2026-10-01", amount: 6000, title: "coupang", owner: otherId },
+    ]);
+
+    const page = await search("coupang");
+    expect(titlesOf(page)).toEqual(["쿠팡 COUPANG", "장보기", "coupang"]);
+    expect(page.items[1]?.content).toBe("Coupang 프레시");
+    expect(page.items[0]?.content).toBeNull();
+  });
+
+  it("띄어쓰기를 나누지 않고 전체 문자열로 찾는다", async () => {
+    await insert([
+      { date: "2026-10-01", amount: 1000, title: "쿠팡 프레시 주문" },
+      { date: "2026-10-02", amount: 1000, title: "쿠팡프레시" },
+      { date: "2026-10-03", amount: 1000, title: "프레시 쿠팡" },
+    ]);
+    expect(titlesOf(await search("쿠팡 프레시"))).toEqual(["쿠팡 프레시 주문"]);
+  });
+
+  it("%·_·\\는 글자 그대로 찾는다", async () => {
+    await insert([
+      { date: "2026-10-01", amount: 1000, title: "할인 100%" },
+      { date: "2026-10-02", amount: 1000, title: "할인 1000" },
+      { date: "2026-10-03", amount: 1000, title: "a_b" },
+      { date: "2026-10-04", amount: 1000, title: "axb" },
+      { date: "2026-10-05", amount: 1000, title: "c\\d" },
+      { date: "2026-10-06", amount: 1000, title: "cd" },
+    ]);
+    expect(titlesOf(await search("100%"))).toEqual(["할인 100%"]);
+    expect(titlesOf(await search("a_b"))).toEqual(["a_b"]);
+    expect(titlesOf(await search("c\\d"))).toEqual(["c\\d"]);
+  });
+
+  it("첫 장에 기간 안 일치 기록 전체의 건수·합계를 붙이고, 커서로 이어 받으면 겹치거나 빠지는 건이 없다", async () => {
+    const ids = await insert(
+      Array.from({ length: 103 }, (_, i) => ({
+        date: `2026-10-${String((i % 3) + 1).padStart(2, "0")}`,
+        amount: i + 1,
+        title: "쿠팡",
+      })),
+    );
+    await insert([{ date: "2026-10-01", amount: 99999, title: "점심" }]);
+
+    const first = await search("쿠팡");
+    expect(first.items).toHaveLength(50);
+    expect(first.summary).toEqual({ count: 103, total: (103 * 104) / 2 });
+
+    const collected = first.items.map(({ id }) => id);
+    let cursor = first.nextCursor;
+    while (cursor !== null) {
+      const page = await search("쿠팡", year, cursor);
+      expect(page.summary).toBeUndefined();
+      collected.push(...page.items.map(({ id }) => id));
+      cursor = page.nextCursor;
+    }
+    expect([...collected].sort()).toEqual([...ids].sort());
+  });
+
+  it("일치하는 기록이 없으면 빈 목록과 0건·0원", async () => {
+    await insert([{ date: "2026-10-01", amount: 1000, title: "점심" }]);
+    const page = await search("노트북");
+    expect(page).toEqual({
+      items: [],
+      nextCursor: null,
+      summary: { count: 0, total: 0 },
+    });
+  });
+
+  it("조회 직전에 계속 반복을 끝 달까지 연장한다 (데이터 아키텍처 5-4)", async () => {
+    const seriesId = uuidv7();
+    await prisma.series.create({
+      data: {
+        id: seriesId,
+        userId,
+        type: "RECURRING",
+        billingDay: 10,
+        isContinuous: true,
+        generatedUntil: new Date("2027-01-01"),
+      },
+    });
+    await prisma.expense.create({
+      data: {
+        id: uuidv7(),
+        userId,
+        seriesId,
+        seq: 1,
+        date: new Date("2027-01-10"),
+        title: "월세",
+        category: "LIVING",
+        amount: 500000,
+      },
+    });
+
+    const page = await search("월세", { from: "2027-03", to: "2027-03" });
     expect(page.items.map(({ date }) => date)).toEqual(["2027-03-10"]);
   });
 });

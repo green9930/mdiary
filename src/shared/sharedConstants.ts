@@ -31,6 +31,10 @@ export const URL_PARAMS = {
   category: "category",
   /** 목록 정렬 latest | amount (SC-04) */
   sort: "sort",
+  /** 검색어 (SC-05) */
+  keyword: "q",
+  /** 검색 전체 기간: `period=all` (SC-05) */
+  period: "period",
 } as const;
 
 /** 화면 제목 (화면 명세). 탭 라벨·헤더 제목·페이지 제목이 같이 쓴다 */
@@ -135,6 +139,8 @@ export const PERIOD_TEXTS = {
     6: "최근 6개월",
     12: "최근 1년",
   },
+  /** 검색 기간 드롭다운: 2020년 1월 ~ 이번 달 (SC-05) */
+  all: "전체 기간",
   start: "시작",
   end: "끝",
   /** 기간 선택 [적용]을 막는 이유 */
@@ -157,6 +163,18 @@ export const STATS_TEXTS = {
     `${label} ${count}${UNITS.count}`,
   /** 비중이 0.1% 미만 */
   belowTenth: "<0.1%",
+} as const;
+
+/** 검색 문구 (화면 명세 SC-05). 검색어는 앞뒤 공백을 지운 그대로 받는다 */
+export const SEARCH_TEXTS = {
+  placeholder: "제목이나 내용 검색",
+  /** 검색 전 안내 */
+  guide: "제목이나 내용으로 검색할 수 있습니다.",
+  /** 결과 없음: 기간을 정했을 때 */
+  noResultsInPeriod: (keyword: string) =>
+    `해당 기간 내 '${keyword}' 검색 결과가 없습니다.`,
+  /** 결과 없음: 전체 기간 */
+  noResults: (keyword: string) => `'${keyword}' 검색 결과가 없습니다.`,
 } as const;
 
 // 반복 문구가 서로 이어 쓰는 말
@@ -270,6 +288,11 @@ export const ARIA_LABELS = {
   categoryFilter: "카테고리 필터",
   /** 카테고리별 비중 막대 묶음 (SC-04) */
   categoryShare: "카테고리별 비중",
+  /** 검색 입력 (SC-05) */
+  searchInput: "검색어",
+  clearSearch: "검색어 지우기",
+  /** 자동 검색 중 입력칸 오른쪽 로딩 (SC-05) */
+  searching: "검색 중",
 } as const;
 
 /** 입력·조작 안내 */

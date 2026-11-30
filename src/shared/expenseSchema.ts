@@ -6,10 +6,11 @@ import { countChars, removeControlChars, toSingleLine } from "@/lib/text";
 import {
   CATEGORY_LIST,
   EXPENSE_RULES,
+  SEARCH_RULES,
   SERIES_RULES,
 } from "@/shared/expenseConstants";
 import { DATE_RULES } from "@/shared/sharedConstants";
-import type { CategoryType } from "@/types/expenseTypes";
+import type { CategoryType, SearchPeriodType } from "@/types/expenseTypes";
 
 // 검증 실패 코드는 오류 응답의 fields 값으로 그대로 쓴다 (데이터 아키텍처 8-3)
 
@@ -209,3 +210,62 @@ export const categoryListQuerySchema = z
     cursor: z.string().optional(),
   })
   .refine(isPeriodWithinMax, { path: ["to"], error: "OUT_OF_RANGE" });
+
+// 검색어: 앞뒤 공백을 지운 뒤 1~50자 (화면 명세 공통 정책값 · 검색어)
+const keywordSchema = z
+  .string({ error: "REQUIRED" })
+  .transform((value) => value.trim())
+  .pipe(
+    z
+      .string()
+      .min(1, { error: "REQUIRED" })
+      .refine((value) => countChars(value) <= SEARCH_RULES.keywordMax, {
+        error: "TOO_LONG",
+      }),
+  );
+
+// 검색의 직접 정한 기간: 시작 ≤ 끝, 한도 없음 (화면 명세 SC-05). 달이 틀렸으면 그 달 오류만 낸다
+const searchPeriodSchema = z
+  .object({ from: monthSchema, to: monthSchema })
+  .refine(
+    (period) =>
+      !isValidMonth(period.from) ||
+      !isValidMonth(period.to) ||
+      isPeriodWithinMax(period, Infinity),
+    {
+      path: ["to"],
+      error: "OUT_OF_RANGE",
+    },
+  );
+
+/**
+ * 검색 쿼리 (`GET /api/search?q=&from=&to=&cursor=` 또는 `&period=all`, 데이터 아키텍처 8-1).
+ * 기간은 from·to 한 쌍이나 period=all 하나만 받는다. cursor는 풀기 전 문자열
+ */
+export const searchQuerySchema = z
+  .object({
+    q: keywordSchema,
+    period: z.literal("all", { error: "INVALID" }).optional(),
+    from: z.string().optional(),
+    to: z.string().optional(),
+    cursor: z.string().optional(),
+  })
+  .transform(({ q, period, from, to, cursor }, context) => {
+    const rest = cursor === undefined ? {} : { cursor };
+    if (period !== undefined) {
+      if (from === undefined && to === undefined)
+        return { q, period: period as SearchPeriodType, ...rest };
+      context.addIssue({
+        code: "custom",
+        path: ["period"],
+        message: "INVALID",
+      });
+      return z.NEVER;
+    }
+    const parsed = searchPeriodSchema.safeParse({ from, to });
+    if (parsed.success)
+      return { q, period: parsed.data as SearchPeriodType, ...rest };
+    for (const { path, message } of parsed.error.issues)
+      context.addIssue({ code: "custom", path, message });
+    return z.NEVER;
+  });

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   type ComponentProps,
+  createRef,
   type JSXElementConstructor,
   useState,
 } from "react";
@@ -67,6 +68,26 @@ describe("TextInput (CG ②③)", () => {
     expect(screen.getByText("1/3")).toHaveClass("text-text03");
     await userEvent.type(screen.getByLabelText("제목"), "가나");
     expect(screen.getByText("3/3")).toHaveClass("text-text02");
+  });
+
+  it("카운터를 숨겨도 한도에서 막는다 (검색 입력)", async () => {
+    render(
+      <ControlledText aria-label="검색어" maxLength={3} showCounter={false} />,
+    );
+    const input = screen.getByRole("textbox", { name: "검색어" });
+    await userEvent.type(input, "가나다라");
+    expect(input).toHaveValue("가나다");
+    expect(screen.queryByText("3/3")).not.toBeInTheDocument();
+  });
+
+  it("키보드 엔터 키 모양을 정할 수 있고, ref로 입력칸을 잡는다", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(
+      <ControlledText aria-label="검색어" enterKeyHint="search" ref={ref} />,
+    );
+    const input = screen.getByRole("textbox", { name: "검색어" });
+    expect(input).toHaveAttribute("enterkeyhint", "search");
+    expect(ref.current).toBe(input);
   });
 
   it("오류가 있으면 아래에 문구를 보여 주고 입력칸과 잇는다", () => {
