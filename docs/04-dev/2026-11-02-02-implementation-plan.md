@@ -62,7 +62,7 @@
   - [x] F10-2 PWA (`app/manifest.ts`, 아이콘 `app/favicon.ico`·`icon.svg`(연필)·`apple-icon.png`·`public/icons/`(primary 바탕 흰 연필, maskable 겸용), `metadata.appleWebApp`, `viewport.themeColor`(시스템 라이트·다크, 색 `BROWSER_BG_COLORS`), 서비스 워커 `public/sw.js`(오프라인 안내 `public/offline.html`만 저장, 운영 빌드에서만 `ServiceWorkerRegister`로 등록), `sw.js` 응답 헤더)
 - [x] F11 구버전 데이터 이전 (변환·월별 합계 `lib/legacyUtils.ts`(검증은 `createExpenseSchema`), 넣기·DB 합계 `server/legacyImportService.ts`(한 트랜잭션, 기존 기록이 있으면 멈춤), 실행 `scripts/migrate-legacy/export.mts`·`import.mts`(기본 확인 실행, `--apply --yes`, 월별 대조), 명령 `migrate:export`·`migrate:import`, 개발 의존성 `firebase-admin`)
 - [ ] F12 배포
-  - [x] F12-1 배포 준비 (`vercel.json`: 함수 리전 `icn1`, Cron `/api/cron/extend` 매일 한국 시간 새벽 3시, 운영 브랜치 외 빌드 안 함 `ignoreCommand`. `next.config.ts` 전체 보안 헤더, 배포 절차 명령어 문서 8장)
+  - [x] F12-1 배포 준비 (`vercel.json`: 함수 리전 `sin1`, Cron `/api/cron/extend` 매일 한국 시간 새벽 3시, 운영 브랜치 외 빌드 안 함 `ignoreCommand`. `next.config.ts` 전체 보안 헤더, 배포 절차 명령어 문서 8장)
   - [ ] F12-2 첫 배포 ← 다음
   - [ ] F12-3 구버전 데이터 이전·정리
 

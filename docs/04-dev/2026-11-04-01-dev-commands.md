@@ -118,7 +118,7 @@ Neon development에는 이미 테이블과 개발 데이터가 있으므로 새 
 
 - Vercel 환경 변수(Production): `DATABASE_URL`(풀링 주소)·`DIRECT_URL`(직접 주소)은 Neon `production`, 끝에 `sslmode=verify-full`. `BETTER_AUTH_URL`은 운영 주소. `BETTER_AUTH_SECRET`·`CRON_SECRET`은 개발과 다른 새 값. `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`. `E2E_TEST_LOGIN`은 넣지 않는다.
 - Google Cloud 콘솔의 OAuth 클라이언트에 운영 리다이렉트 주소 `https://<운영 주소>/api/auth/callback/google`을 추가한다.
-- 함수 리전은 Neon과 같은 서울(`icn1`), 정기 작업은 매일 한국 시간 새벽 3시(`0 18 * * *`, UTC)다 (`vercel.json`). Vercel Cron은 `CRON_SECRET`을 `Authorization` 헤더에 붙여 부른다.
+- 함수 리전은 Neon과 같은 싱가포르(`sin1`), 정기 작업은 매일 한국 시간 새벽 3시(`0 18 * * *`, UTC)다 (`vercel.json`). Vercel Cron은 `CRON_SECRET`을 `Authorization` 헤더에 붙여 부른다.
 
 ## 9. 자동으로 도는 검사
 

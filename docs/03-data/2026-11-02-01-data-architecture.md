@@ -26,7 +26,7 @@
 
 | 항목      | 내용                                                               |
 | --------- | ------------------------------------------------------------------ |
-| DB        | Neon Postgres 18 (서울과 가까운 리전)                              |
+| DB        | Neon Postgres 18 (싱가포르 `ap-southeast-1`)                       |
 | ORM       | Prisma 7, `@prisma/adapter-pg` (개발·테스트·운영 같은 연결 방식)   |
 | 인증      | Better Auth + Prisma 어댑터, Google 제공자                         |
 | 서버      | Next.js 16 Route Handlers (`src/app/api/**/route.ts`), Node 런타임 |
