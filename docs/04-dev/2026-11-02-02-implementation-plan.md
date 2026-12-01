@@ -57,16 +57,18 @@
   - [x] F8-1 검색 입력·기간·결과 요약 (SC-05 `SearchView`, 0.3초 자동 검색·Enter·[지우기], 검색어·기간 정리 `lib/searchUtils.ts`·URL 상태 `useSearchQuery`, 기간 드롭다운 전체 기간(`onSelectAll`)·기간 선택 시트 한도(`maxMonths`, 없으면 한도 없음), 쿼리 기간 정리 `resolvePeriodQuery`, `GET /api/search`·`listService.ts`의 `getSearchExpenses`(LIKE 특수문자 이스케이프, 첫 장에 건수·합계, 조회 직전 연장), 무한 조회 `useSearchResults`, `TextInput`의 `ref`·`aria-label`·`enterKeyHint`·`showCounter`, 규칙 `SEARCH_RULES`, 문구 `SEARCH_TEXTS`)
   - [x] F8-2 결과 목록 (`SearchResultList`(월 구분 줄, 반복 배지, 무한 스크롤), 일치 강조 `HighlightText`, 일치 나누기·내용 일치 줄·월별 묶기 `searchUtils.ts`의 `splitMatches`·`convertContentSnippet`·`groupByMonth`, 뒤에서 자르기 `takeLastChars`, 상세 시트 연결)
 - [x] F9 설정·탈퇴 (SC-10 `SettingsView`, 화면 모드 즉시 적용 `lib/themeUtils.ts`의 `applyTheme`(쿠키 400일 `THEME_RULES`), [로그아웃] 옮김, 탈퇴 `WithdrawButton`(확인 체크 전 `Dialog`의 `confirmDisabled`), `DELETE /api/me`·`accountService.ts`의 `deleteUserAccount`(CASCADE)·세션 쿠키 지우기 `clearSessionCookies`, `apiFetch`의 204, 탭 화면 세로 flex, 테스트 로그인 1회용 이메일, 문구 `SETTINGS_TEXTS`·`THEME_TEXTS`)
-- [ ] F10 404·오프라인·PWA
+- [x] F10 404·오프라인·PWA
   - [x] F10-1 404·오프라인 (SC-11 `app/not-found.tsx`, 연결 상태 `useOnline`(TanStack Query `onlineManager`), 오프라인 띠 `OfflineBanner`(루트 레이아웃, 헤더 위에 겹쳐 띄움), 오프라인이면 등록·수정·범위 시트 [저장]·상세·범위 [삭제]·[탈퇴하기] 비활성, 문구 `OFFLINE_TEXTS`·`NOT_FOUND_TEXTS`)
-  - [ ] F10-2 PWA ← 다음
-- [ ] F11 ~ F12
+  - [x] F10-2 PWA (`app/manifest.ts`, 아이콘 `app/favicon.ico`·`icon.svg`(연필)·`apple-icon.png`·`public/icons/`(primary 바탕 흰 연필, maskable 겸용), `metadata.appleWebApp`, `viewport.themeColor`(시스템 라이트·다크, 색 `BROWSER_BG_COLORS`), 서비스 워커 `public/sw.js`(오프라인 안내 `public/offline.html`만 저장, 운영 빌드에서만 `ServiceWorkerRegister`로 등록), `sw.js` 응답 헤더)
+- [ ] F11 ← 다음
+- [ ] F12
 
 미뤄 둔 작업:
 
 | 시점              | 작업                                                                                                                                     |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | F12               | Vercel Cron에 `GET /api/cron/extend`를 하루 1번으로 등록한다                                                                             |
+| F12               | 전체 응답 보안 헤더(`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` 등)를 `next.config.ts`에 정한다                       |
 | F12               | pnpm 12로 올릴지 정한다 (Vercel·GitHub Actions 지원 확인 후. pnpm 10 지원은 2027년 4월까지)                                              |
 | 견본 화면 삭제 시 | `/dev/components`를 없앨 때 로그인 없이 여는 처리도 지운다: `PATHS.devComponents`, `proxy.ts`의 통과 조건, `proxy.test.ts`의 해당 테스트 |
 | 사용자            | `.env`의 Neon 주소 두 개를 `sslmode=verify-full`로 바꾸면 `pg`의 SSL 경고가 없어진다                                                     |

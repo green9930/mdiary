@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>다씀</title>
+    <!-- 오프라인 안내 (화면 명세 공통 오류, 와이어프레임 SC-01 ③). 서비스 워커(sw.js)가 저장해 두고
+         오프라인에서 페이지를 열면 보여 준다. 정적 파일이라 문구·색은 sharedConstants(OFFLINE_TEXTS.banner,
+         BTN_TEXTS.retry)·globals.css 토큰을 직접 옮겨 쓴다 -->
+    <script>
+      // 앱의 화면 모드 쿠키(SC-10)를 따른다. system이면 시스템 설정
+      var theme = (document.cookie.match(/(?:^|; )theme=(light|dark)/) || [])[1];
+      if (theme) document.documentElement.dataset.theme = theme;
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #111513);
+        --text02: light-dark(#5e6a63, #a3aea8);
+        --accent: light-dark(#13823e, #1ed760);
+        --surface: light-dark(#f3f6f4, #1e2522);
+      }
+      :root[data-theme="light"] { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 16px;
+        background: var(--bg);
+        font-family: "Noto Sans KR", system-ui, sans-serif;
+        text-align: center;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      p {
+        margin: 0;
+        color: var(--text02);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      button {
+        height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--accent);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:active { background: var(--surface); }
+    </style>
+  </head>
+  <body>
+    <p>오프라인 상태입니다. 연결되면 다시 기록할 수 있습니다.</p>
+    <button type="button" onclick="location.reload()">다시 시도</button>
+  </body>
+</html>

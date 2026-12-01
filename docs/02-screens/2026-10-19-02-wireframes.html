@@ -100,7 +100,7 @@
   .fr-l { font-size: 11.5px; color: var(--sub); font-weight: 700; min-height: 36px; line-height: 1.5; }
   .ph {
     position: relative; width: 272px; height: 540px; border: 1.5px solid var(--wire-line); border-radius: 18px;
-    background: #fff; overflow: hidden; display: flex; flex-direction: column; font-size: 12px; line-height: 1.45;
+    background: #fff; overflow: hidden; display: flex; flex-direction: column; font-size: 12px; line-height: 1.45; word-break: keep-all; overflow-wrap: break-word;
   }
   .ph.auto { height: auto; min-height: 0; }
   .ph * { box-sizing: border-box; }
@@ -561,6 +561,11 @@
           <div class="ph auto" style="height:300px"><div class="ofl">오프라인 상태입니다. 연결되면 다시 기록할 수 있습니다. <i class="c">4</i></div><div class="ph-bd"><div class="omit" style="flex:1">생략: 화면 내용</div></div>
             <div class="ph-tab"><span class="on">달력</span><span>카테고리</span><span><i class="plus">＋</i></span><span>검색</span><span>설정</span></div>
           </div></div>
+        <div class="fr"><div class="fr-l"><span class="kind err">ERROR</span>③ 오프라인에서 앱을 처음 열 때</div>
+          <div class="ph auto" style="height:300px"><div class="ph-bd" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
+            <span style="color:var(--sub)">오프라인 상태입니다. 연결되면 다시 기록할 수 있습니다. <i class="c">5</i></span>
+            <span class="wf-btn">다시 시도 <i class="c">6</i></span>
+          </div></div><div class="fr-note">탭 바·헤더 없는 안내 페이지.</div></div>
       </div>
     </div>
     <div class="spec-wrap">
@@ -579,6 +584,11 @@
         </td></tr>
         <tr><td><i class="c">3</i></td><td>하단 여백</td><td>iOS 홈 인디케이터 영역(safe area)만큼 탭 바 아래 여백.</td></tr>
         <tr><td><i class="c">4</i></td><td>오프라인 배너</td><td>연결이 끊긴 동안 모든 화면 위쪽(위 32, 좌우 16)에 고정하고, 헤더를 가리며 겹쳐 띄운다(내용을 밀지 않는다). 연결되면 사라진다. 문구 초안 <span class="cp">"오프라인 상태입니다. 연결되면 다시 기록할 수 있습니다."</span></td></tr>
+        <tr><td><i class="c">5</i></td><td>오프라인 안내 페이지</td><td>연결이 없는 상태에서 앱을 열거나 새로고침하면 보인다(설치한 앱 포함). 서비스 워커가 미리 저장해 둔 페이지라 탭 바·헤더·데이터가 없다. 문구는 배너와 같다 <span class="cp">"오프라인 상태입니다. 연결되면 다시 기록할 수 있습니다."</span></td></tr>
+        <tr><td><i class="c">6</i></td><td>[다시 시도]</td><td>
+          페이지를 새로 불러온다. 연결되어 있으면 원래 열려던 화면이 열린다.
+          <div class="stl"><span class="tag">BTN</span><div class="stl-t"><span class="k">기본 상태</span><span>활성</span><span class="k">비활성</span><span>없음</span></div></div>
+        </td></tr>
       </table>
     </div>
   </div>
@@ -1556,7 +1566,7 @@
       <tr><td>v0.9</td><td>2026-11-20</td><td>SC-06 등록 저장 성공 시 달력으로 옮기지 않고 저장 완료 알림(⑭) 후 폼을 처음 값으로 되돌리도록 변경. page-spec 동기화.</td></tr>
       <tr><td>v0.10</td><td>2026-11-24</td><td>선택 가능 연도를 2020년 1월 ~ 2099년 12월로 고정(가장 오래된 기록 기준 삭제). 기록 없는 과거 해로도 옮길 수 있게 함. SC-03 ⑥을 2020년 1월로, 검색 전체 기간 시작을 2020년 1월로 변경. SC-04 ⑧ 2020년에서 ‹ 비활성. page-spec 동기화.</td></tr>
       <tr><td>v0.11</td><td>2026-11-30</td><td>SC-03 하루 목록 요약, SC-04 기간·목록 요약, SC-05 결과 요약에서 <code>·</code> 구분을 빼고 합계를 primary 색으로 변경. SC-05 기간 지정 결과 없음 문구를 "해당 기간 내 '{검색어}' 검색 결과가 없습니다."로 변경(조사 없앰). SC-05 결과 요약에서 기간을 뺌. page-spec 동기화.</td></tr>
-      <tr><td>v0.12</td><td>2026-12-01</td><td>SC-01 다른 탭에 갔다 돌아오면 검색 탭은 마지막 검색어를 유지하지 않고 기본 상태로 가도록 변경. SC-10 [회원 탈퇴]를 오른쪽 아래로 옮기고, 탈퇴 안내에서 기록 건수를 뺌. 오프라인 배너(SC-01 ④)를 헤더 위에 겹쳐 띄우도록 명시. SC-11 문구 마침표를 명세에 맞춤. page-spec 동기화.</td></tr>
+      <tr><td>v0.12</td><td>2026-12-01</td><td>SC-01 다른 탭에 갔다 돌아오면 검색 탭은 마지막 검색어를 유지하지 않고 기본 상태로 가도록 변경. SC-10 [회원 탈퇴]를 오른쪽 아래로 옮기고, 탈퇴 안내에서 기록 건수를 뺌. 오프라인 배너(SC-01 ④)를 헤더 위에 겹쳐 띄우도록 명시하고, 오프라인에서 앱을 처음 열 때의 안내 페이지(SC-01 ③) 추가. SC-11 문구 마침표를 명세에 맞춤. page-spec 동기화.</td></tr>
       <tr><td>v0.2</td><td>2026-10-21</td><td>결정 필요 항목 38건 반영(입력 규칙, 폼 검증을 [저장] 상시 활성 방식으로, 정렬은 펼침 메뉴, 기간 선택·검색·계산기·반복 범위 세부, 상태·오류 처리). page-spec 동기화, 로그인 소개 문구 반영.</td></tr>
     </table>
   </div>

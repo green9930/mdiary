@@ -81,3 +81,12 @@ export const NUMBER_INPUT_WIDTH_CLASS = "w-28";
 
 /** 여러 줄 입력: 3줄(본문 높이 72)에서 6줄까지 늘어나고, 그 뒤로는 안에서 스크롤한다 */
 export const TEXTAREA_CONTROL_CLASS = "max-h-36 min-h-18 resize-none";
+
+/**
+ * 브라우저 상태 표시줄·PWA 시작 화면 색 (manifest, viewport의 theme-color).
+ * CSS 토큰을 쓸 수 없는 곳이라 globals.css의 `--color-bg` 값을 그대로 옮긴다
+ */
+export const BROWSER_BG_COLORS = {
+  light: "#ffffff",
+  dark: "#111513",
+} as const;

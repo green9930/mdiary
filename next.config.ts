@@ -11,6 +11,23 @@ const nextConfig: NextConfig = {
   // 이미지 파일 import를 쓰지 않는다. 끄면 Next의 *.svg 타입(any)이 빠져
   // src/types/svgTypes.d.ts의 컴포넌트 타입이 적용된다
   images: { disableStaticImages: true },
+  // 서비스 워커는 늘 새로 받고, 같은 출처 스크립트만 실행한다 (Next.js PWA 가이드)
+  headers: async () => [
+    {
+      source: "/sw.js",
+      headers: [
+        {
+          key: "Content-Type",
+          value: "application/javascript; charset=utf-8",
+        },
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        {
+          key: "Content-Security-Policy",
+          value: "default-src 'self'; script-src 'self'",
+        },
+      ],
+    },
+  ],
   turbopack: {
     rules: {
       "*.svg": {

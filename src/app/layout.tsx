@@ -5,7 +5,9 @@ import { cookies } from "next/headers";
 
 import InAppHistoryTracker from "@/components/layout/InAppHistoryTracker";
 import OfflineBanner from "@/components/layout/OfflineBanner";
+import ServiceWorkerRegister from "@/components/layout/ServiceWorkerRegister";
 import { APP_NAME, COOKIES } from "@/shared/sharedConstants";
+import { BROWSER_BG_COLORS } from "@/shared/styleConstants";
 import { parseTheme } from "@/shared/theme";
 import QueryProvider from "@/states/tanstackQuery/QueryProvider";
 
@@ -30,11 +32,18 @@ const tenada = localFont({
 
 export const metadata: Metadata = {
   title: APP_NAME.ko,
+  // iOS 홈 화면에 추가했을 때 이름과 상태 표시줄 (아이콘은 app/apple-icon.png)
+  appleWebApp: { capable: true, title: APP_NAME.ko, statusBarStyle: "default" },
 };
 
 // 안전 여백(env(safe-area-inset-*))을 쓰려면 화면 끝까지 그려야 한다
 export const viewport: Viewport = {
   viewportFit: "cover",
+  // 상태 표시줄 색은 시스템 라이트·다크를 따른다 (앱의 화면 모드 설정은 따르지 않는다)
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BROWSER_BG_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: BROWSER_BG_COLORS.dark },
+  ],
 };
 
 const RootLayout = async ({
@@ -54,6 +63,7 @@ const RootLayout = async ({
       <body>
         <InAppHistoryTracker />
         <OfflineBanner />
+        <ServiceWorkerRegister />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
