@@ -1,5 +1,5 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,7 +69,10 @@ beforeEach(async () => {
   resetHistoryLayers();
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  onlineManager.setOnline(true);
+});
 
 describe("ExpenseDetailSheet (화면 명세 SC-08)", () => {
   it("기록의 제목·카테고리·금액·날짜·내용을 보여 준다", async () => {
@@ -124,6 +127,20 @@ describe("ExpenseDetailSheet (화면 명세 SC-08)", () => {
       ([, init]) => init?.method === "DELETE",
     );
     expect(String(remove?.[0])).toBe(`/api/expenses/${id}`);
+  });
+
+  it("오프라인이면 [삭제]와 확인의 [삭제]를 막는다", async () => {
+    mockServer();
+    renderSheet();
+    await waitFor(() => within(sheet()).getByText("점심 김밥"));
+    await userEvent.click(button("삭제", sheet()));
+    const confirm = alert("삭제하기");
+    expect(button("삭제", confirm)).toBeEnabled();
+
+    act(() => onlineManager.setOnline(false));
+    expect(button("삭제", confirm)).toBeDisabled();
+    expect(button("삭제", sheet())).toBeDisabled();
+    expect(button("수정", sheet())).toBeEnabled();
   });
 
   it("[취소]는 확인만 닫는다", async () => {
@@ -239,6 +256,21 @@ describe("ExpenseDetailSheet (화면 명세 SC-08)", () => {
       expect(within(sheet()).getByText("2026년 11월 ~ 2027년 1월"));
       await userEvent.click(button("수정", sheet()));
       expect(handlers.onEdit).toHaveBeenCalledWith(id);
+    });
+
+    it("오프라인이면 범위 선택의 [삭제]를 막는다", async () => {
+      mockServer({
+        get: () => Response.json(installment),
+        scope: scopePreview,
+      });
+      renderSheet();
+      const view = within(await openScope());
+      const scopeDelete = () =>
+        view.getByRole("button", { name: "삭제", hidden: true });
+      await waitFor(() => expect(scopeDelete()).toBeEnabled());
+
+      act(() => onlineManager.setOnline(false));
+      expect(scopeDelete()).toBeDisabled();
     });
 
     it("[삭제]는 시트 안에서 범위 선택으로 바뀌고, [취소]로 상세에 돌아온다", async () => {

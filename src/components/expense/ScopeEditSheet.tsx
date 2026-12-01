@@ -1,6 +1,7 @@
 import Button from "@/components/elements/Button";
 import ScopeFields from "@/components/expense/ScopeFields";
 import BottomSheet from "@/components/overlays/BottomSheet";
+import { useOnline } from "@/hooks/useOnline";
 import { useScopeSelection } from "@/hooks/useScopeSelection";
 import { BTN_TEXTS, SHEET_TITLES } from "@/shared/sharedConstants";
 import type { ScopeType, SeriesKindType } from "@/types/expenseTypes";
@@ -33,6 +34,7 @@ const ScopeEditSheet = ({
   onClose,
 }: ScopeEditSheetProps) => {
   const selection = useScopeSelection({ open, id, originalDate, date });
+  const online = useOnline();
 
   const save = () => {
     const selected = selection.submit();
@@ -49,7 +51,11 @@ const ScopeEditSheet = ({
           <Button variant="line" disabled={saving} onClick={onClose}>
             {BTN_TEXTS.cancel}
           </Button>
-          <Button loading={saving} disabled={!selection.ready} onClick={save}>
+          <Button
+            loading={saving}
+            disabled={!selection.ready || !online}
+            onClick={save}
+          >
             {BTN_TEXTS.save}
           </Button>
         </div>

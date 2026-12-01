@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 
 import InAppHistoryTracker from "@/components/layout/InAppHistoryTracker";
+import OfflineBanner from "@/components/layout/OfflineBanner";
 import { APP_NAME, COOKIES } from "@/shared/sharedConstants";
 import { parseTheme } from "@/shared/theme";
 import QueryProvider from "@/states/tanstackQuery/QueryProvider";
@@ -52,6 +53,7 @@ const RootLayout = async ({
     >
       <body>
         <InAppHistoryTracker />
+        <OfflineBanner />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

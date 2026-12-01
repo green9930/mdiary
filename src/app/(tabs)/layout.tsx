@@ -9,7 +9,6 @@ interface TabsLayoutProps {
 const TabsLayout = ({ children }: TabsLayoutProps) => {
   return (
     <div className="mx-auto flex min-h-dvh max-w-120 min-w-80 flex-col pb-tab-bar">
-      {/* F10: 오프라인 배너 자리 (모든 화면 상단 고정) */}
       {children}
       <TabBar />
     </div>

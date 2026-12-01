@@ -9,6 +9,7 @@ import Button from "@/components/elements/Button";
 import Checkbox from "@/components/elements/Checkbox";
 import AlertDialog from "@/components/overlays/AlertDialog";
 import Dialog from "@/components/overlays/Dialog";
+import { useOnline } from "@/hooks/useOnline";
 import { hardNavigate } from "@/lib/navigation";
 import type { LoginReasonType } from "@/shared/nextPath";
 import { BTN_TEXTS, DIALOG_TEXTS, PATHS } from "@/shared/sharedConstants";
@@ -21,6 +22,7 @@ const WithdrawButton = () => {
   const [open, setOpen] = useState(false);
   const [checked, setChecked] = useState(false);
   const [failed, setFailed] = useState(false);
+  const online = useOnline();
 
   const openDialog = () => {
     setChecked(false);
@@ -50,7 +52,7 @@ const WithdrawButton = () => {
         title={DIALOG_TEXTS.withdrawTitle}
         confirmLabel={BTN_TEXTS.withdrawConfirm}
         confirmVariant="danger"
-        confirmDisabled={!checked}
+        confirmDisabled={!checked || !online}
         onConfirm={() => withdraw.mutate()}
         cancelLabel={BTN_TEXTS.cancel}
         onCancel={() => setOpen(false)}

@@ -1,5 +1,5 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -103,9 +103,24 @@ beforeEach(async () => {
   resetHistoryLayers();
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  onlineManager.setOnline(true);
+});
 
 describe("ExpenseForm (화면 명세 SC-06 등록)", () => {
+  it("오프라인이면 [저장]을 막는다 (와이어프레임 SC-06 ⑫)", () => {
+    mockServer();
+    renderForm();
+    expect(saveButton()).toBeEnabled();
+
+    act(() => onlineManager.setOnline(false));
+    expect(saveButton()).toBeDisabled();
+
+    act(() => onlineManager.setOnline(true));
+    expect(saveButton()).toBeEnabled();
+  });
+
   describe("처음 화면", () => {
     it("받은 날짜를 보여 주고 나머지는 비어 있다", () => {
       mockServer();
@@ -974,6 +989,24 @@ describe("ExpenseForm (화면 명세 SC-06 등록)", () => {
 
         await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
         expect(stateOnLeave).toEqual(startState);
+      });
+
+      it("오프라인이면 범위 시트의 [저장]을 막는다", async () => {
+        mockServer();
+        renderSeries();
+        await userEvent.clear(titleInput());
+        await userEvent.type(titleInput(), "관리비");
+        await userEvent.click(saveButton());
+        const view = within(await waitFor(() => scopeSheet()));
+        await waitFor(() => view.getByText("2026년 12월 25일 1건"));
+        const sheetSave = view.getByRole("button", {
+          name: "저장",
+          hidden: true,
+        });
+        expect(sheetSave).toBeEnabled();
+
+        act(() => onlineManager.setOnline(false));
+        expect(sheetSave).toBeDisabled();
       });
 
       it("날짜를 앞 달로 바꾸면 이번 건만 고를 수 있다", async () => {

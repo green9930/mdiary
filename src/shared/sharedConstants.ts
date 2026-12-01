@@ -66,6 +66,7 @@ export const BTN_TEXTS = {
   apply: "적용",
   withdraw: "회원 탈퇴",
   withdrawConfirm: "탈퇴하기",
+  home: "홈으로",
 } as const;
 
 /** 불러오기 상태 문구 (와이어프레임 CM ②~④) */
@@ -133,6 +134,16 @@ export const DIALOG_TEXTS = {
   withdrawBody: "계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다.",
   withdrawCheck: "위 내용을 확인했습니다.",
   withdrawFailed: `탈퇴하지 못했습니다. ${RETRY_LATER}`,
+} as const;
+
+/** 오프라인 띠 문구 (화면 명세 공통 오류, 와이어프레임 SC-01 ②) */
+export const OFFLINE_TEXTS = {
+  banner: "오프라인 상태입니다. 연결되면 다시 기록할 수 있습니다.",
+} as const;
+
+/** 404 화면 문구 (화면 명세 SC-11) */
+export const NOT_FOUND_TEXTS = {
+  title: "페이지를 찾을 수 없습니다.",
 } as const;
 
 /** 설정 화면 문구 (화면 명세 SC-10) */

@@ -25,6 +25,7 @@ import {
 import { useGoBack } from "@/hooks/useGoBack";
 import { runAfterLayerPops } from "@/hooks/useHistoryLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { useOnline } from "@/hooks/useOnline";
 import { useTitleSuggestions } from "@/hooks/useTitleSuggestions";
 import { useUpdateExpense } from "@/hooks/useUpdateExpense";
 import { formatAmountInput } from "@/lib/amount";
@@ -132,6 +133,7 @@ const ExpenseForm = ({
     ? filterTitleSuggestions(titles.data ?? [], values.title)
     : [];
   const saving = createExpense.isPending || updateExpense.isPending;
+  const online = useOnline();
 
   const changeTitle = (title: string) => {
     form.setTitle(title);
@@ -331,10 +333,10 @@ const ExpenseForm = ({
           onCountBlur={() => form.blur("installmentCount")}
         />
       </div>
-      {/* 하단 고정 [저장]: 늘 활성, 요청 중만 막는다 */}
+      {/* 하단 고정 [저장]: 늘 활성, 요청 중·오프라인만 막는다 */}
       <div className="sticky bottom-0 bg-bg px-4 pt-3 pb-safe">
         <div className="pb-4">
-          <Button size="lg" loading={saving} onClick={save}>
+          <Button size="lg" loading={saving} disabled={!online} onClick={save}>
             {BTN_TEXTS.save}
           </Button>
         </div>

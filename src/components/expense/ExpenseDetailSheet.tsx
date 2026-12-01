@@ -15,6 +15,7 @@ import { SkeletonArea, SkeletonLine } from "@/components/states/Skeleton";
 import { useDeleteExpense } from "@/hooks/useDeleteExpense";
 import { useExpenseDetail } from "@/hooks/useExpenseDetail";
 import { runAfterLayerPops } from "@/hooks/useHistoryLayer";
+import { useOnline } from "@/hooks/useOnline";
 import {
   convertDeleteConfirmText,
   type ScopeSelected,
@@ -107,6 +108,7 @@ const ExpenseDetailSheet = ({
 
   const query = useExpenseDetail(shownId, { enabled: active });
   const remove = useDeleteExpense(shownId ?? "");
+  const online = useOnline();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const [deleteNotFound, setDeleteNotFound] = useState(false);
@@ -219,7 +221,7 @@ const ExpenseDetailSheet = ({
               </Button>
               <Button
                 variant="danger"
-                disabled={!scopeSelection.ready}
+                disabled={!scopeSelection.ready || !online}
                 onClick={requestDelete}
               >
                 {BTN_TEXTS.delete}
@@ -227,7 +229,11 @@ const ExpenseDetailSheet = ({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="danger" onClick={requestDelete}>
+              <Button
+                variant="danger"
+                disabled={!online}
+                onClick={requestDelete}
+              >
                 {BTN_TEXTS.delete}
               </Button>
               <Button onClick={() => onEdit(detail.expense.id)}>
@@ -244,6 +250,7 @@ const ExpenseDetailSheet = ({
         title={DIALOG_TEXTS.deleteTitle}
         confirmLabel={BTN_TEXTS.delete}
         confirmVariant="danger"
+        confirmDisabled={!online}
         onConfirm={confirmDelete}
         cancelLabel={BTN_TEXTS.cancel}
         onCancel={() => setConfirmOpen(false)}
