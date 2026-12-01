@@ -59,7 +59,6 @@ describe("useCreateExpense (데이터 아키텍처 8-4)", () => {
     );
     const { client, wrapper } = setup();
     const keys = [
-      [QUERY_KEYS.accountSummary],
       [QUERY_KEYS.monthTotals, "2026-10"],
       [QUERY_KEYS.dayExpenses, "2026-10-18"],
       [QUERY_KEYS.categoryStats, "2026-01", "2026-10"],

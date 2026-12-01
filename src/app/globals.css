@@ -153,8 +153,9 @@
   color-scheme: dark;
 }
 
+/* 줄바꿈은 단어 단위로 한다. 한 단어가 줄보다 길면(이메일 등) 그 단어만 글자 단위로 나눈다 */
 body {
-  @apply bg-bg font-body text-body text-text01;
+  @apply bg-bg font-body text-body wrap-break-word break-keep text-text01;
 }
 
 /* 버튼에 마우스를 올렸을 때 커서: 누를 수 있으면 손가락, 비활성이면 금지 (Tailwind 4는 버튼 기본 커서를 바꾸지 않는다) */

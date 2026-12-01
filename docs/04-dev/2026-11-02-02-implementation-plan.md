@@ -44,7 +44,7 @@
 - [x] F0-3 공통 상태 (`components/states/`의 스켈레톤·`LoadError`·`RefreshErrorBar`·`LoadMoreStatus`·`EmptyState`, `AlertDialog`, TanStack Query 연결 `states/tanstackQuery/`의 `QueryProvider`·`queryClient.ts`, 영역 상태 판단 `lib/queryView.ts`의 `getQueryView`)
 - [x] F1 로그인·세션 (SC-02 로그인 화면 `LoginForm`·`Logo`, 안내 문구 `lib/authUtils.ts`의 `handleLoginNotice`, 공통 요청 `api/apiClient.ts`의 `apiFetch`·`ApiError`, 401이면 QueryClient가 `/login?reason=expired`로, 임시 [로그아웃] `SignOutButton`)
 - [x] F2 지출 등록 (SC-06 등록 폼 `ExpenseForm`·`CategoryGrid`·`DatePickerSheet`·`TitleSuggestions`, 6줄 달력 격자 `MonthGrid`, 카테고리 아이콘 `CategoryIcon`, 폼 상태 `useExpenseForm`·작성 중 나가기 `useLeaveGuard`, 제목 추천 비교 `lib/hangul.ts`, `POST /api/expenses`(반복 없음)·`GET /api/titles`, 검증 `shared/expenseSchema.ts`)
-- [x] F3 월간 달력 (SC-03 `CalendarView`·`CalendarHeader`·`DayExpenseList`, 연·월 선택 `MonthPickerSheet`·`MonthPickerGrid`(날짜 선택 시트와 같이 씀), 칸 금액 `lib/amount.ts`의 `formatCalendarAmount`, URL 상태 `useCalendarQuery`·쿼리 정리 `lib/resolveCalendarQuery.ts`, 스와이프 `useMonthSwipe`, `GET /api/calendar`·`GET /api/expenses?date=`·`GET /api/me`)
+- [x] F3 월간 달력 (SC-03 `CalendarView`·`CalendarHeader`·`DayExpenseList`, 연·월 선택 `MonthPickerSheet`·`MonthPickerGrid`(날짜 선택 시트와 같이 씀), 칸 금액 `lib/amount.ts`의 `formatCalendarAmount`, URL 상태 `useCalendarQuery`·쿼리 정리 `lib/resolveCalendarQuery.ts`, 스와이프 `useMonthSwipe`, `GET /api/calendar`·`GET /api/expenses?date=`)
 - [x] F4 상세·수정·삭제 (SC-08 상세 시트 `ExpenseDetailSheet`(쿼리 `expense`, `useExpenseSheetQuery`), 반복 정보 `lib/expenseDetailUtils.ts`, SC-06 수정 `/expenses/[id]/edit`·`EditExpenseView`, 바꾼 필드만 보내기 `lib/updateExpense.ts`, `GET`·`PATCH`·`DELETE /api/expenses/:id`(범위는 이 건만), 무효화 공통 `invalidateExpenseQueries`, 404는 다시 시도하지 않음)
 - [x] F5 계산기 (SC-07 `CalculatorSheet`, 식·끝전 처리·계산식 줄 `lib/calculatorUtils.ts`(분수 BigInt 계산), 상태 `useCalculator`, 금액 칸 [계산] `TextInput`의 `action`, 규칙 `CALCULATOR_RULES`)
 - [x] F6 반복 기록
@@ -56,8 +56,9 @@
 - [x] F8 검색
   - [x] F8-1 검색 입력·기간·결과 요약 (SC-05 `SearchView`, 0.3초 자동 검색·Enter·[지우기], 검색어·기간 정리 `lib/searchUtils.ts`·URL 상태 `useSearchQuery`, 기간 드롭다운 전체 기간(`onSelectAll`)·기간 선택 시트 한도(`maxMonths`, 없으면 한도 없음), 쿼리 기간 정리 `resolvePeriodQuery`, `GET /api/search`·`listService.ts`의 `getSearchExpenses`(LIKE 특수문자 이스케이프, 첫 장에 건수·합계, 조회 직전 연장), 무한 조회 `useSearchResults`, `TextInput`의 `ref`·`aria-label`·`enterKeyHint`·`showCounter`, 규칙 `SEARCH_RULES`, 문구 `SEARCH_TEXTS`)
   - [x] F8-2 결과 목록 (`SearchResultList`(월 구분 줄, 반복 배지, 무한 스크롤), 일치 강조 `HighlightText`, 일치 나누기·내용 일치 줄·월별 묶기 `searchUtils.ts`의 `splitMatches`·`convertContentSnippet`·`groupByMonth`, 뒤에서 자르기 `takeLastChars`, 상세 시트 연결)
-- [ ] F9 ← 다음
-- [ ] F10 ~ F12
+- [x] F9 설정·탈퇴 (SC-10 `SettingsView`, 화면 모드 즉시 적용 `lib/themeUtils.ts`의 `applyTheme`(쿠키 400일 `THEME_RULES`), [로그아웃] 옮김, 탈퇴 `WithdrawButton`(확인 체크 전 `Dialog`의 `confirmDisabled`), `DELETE /api/me`·`accountService.ts`의 `deleteUserAccount`(CASCADE)·세션 쿠키 지우기 `clearSessionCookies`, `apiFetch`의 204, 탭 화면 세로 flex, 테스트 로그인 1회용 이메일, 문구 `SETTINGS_TEXTS`·`THEME_TEXTS`)
+- [ ] F10 ← 다음
+- [ ] F11 ~ F12
 
 미뤄 둔 작업:
 
@@ -65,7 +66,6 @@
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | F12               | Vercel Cron에 `GET /api/cron/extend`를 하루 1번으로 등록한다                                                                             |
 | F10               | 오프라인이면 등록 폼 [저장]을 막는다                                                                                                     |
-| F9                | 설정 화면의 임시 [로그아웃](`SignOutButton`)을 SC-10 배치로 옮긴다                                                                       |
 | F10               | 오프라인 띠를 `(tabs)` 레이아웃의 자리 표시 주석 위치에 넣는다                                                                           |
 | F12               | pnpm 12로 올릴지 정한다 (Vercel·GitHub Actions 지원 확인 후. pnpm 10 지원은 2027년 4월까지)                                              |
 | 견본 화면 삭제 시 | `/dev/components`를 없앨 때 로그인 없이 여는 처리도 지운다: `PATHS.devComponents`, `proxy.ts`의 통과 조건, `proxy.test.ts`의 해당 테스트 |

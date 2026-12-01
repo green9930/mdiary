@@ -20,6 +20,8 @@ interface DialogProps {
   onCancel?: () => void;
   /** 실행 요청 중: 실행 버튼은 스피너, 취소도 막는다 */
   loading?: boolean;
+  /** 실행 버튼만 막는다 (탈퇴: 확인 체크 전) */
+  confirmDisabled?: boolean;
 }
 
 // 확인·알림 다이얼로그 (와이어프레임 CG ⑧, 토큰 5-6).
@@ -35,6 +37,7 @@ const Dialog = ({
   cancelVariant = "line",
   onCancel,
   loading = false,
+  confirmDisabled = false,
 }: DialogProps) => {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -87,6 +90,7 @@ const Dialog = ({
           <Button
             variant={confirmVariant}
             loading={loading}
+            disabled={confirmDisabled}
             onClick={onConfirm}
           >
             {confirmLabel}

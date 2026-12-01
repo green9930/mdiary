@@ -1478,20 +1478,20 @@
               <div class="wf-field"><span class="wf-label">계정</span><span>user@gmail.com <i class="c">1</i></span></div>
               <div class="wf-field"><span class="wf-label">화면 모드 <i class="c">2</i></span><div class="seg"><span class="on">시스템</span><span>라이트</span><span>다크</span></div></div>
               <span class="wf-btn full">로그아웃 <i class="c">3</i></span>
-              <div style="margin-top:auto;text-align:center"><span class="wf-btn link" style="color:var(--sub)">회원 탈퇴 <i class="c">4</i></span></div>
+              <div style="margin-top:auto;text-align:right"><span class="wf-btn link" style="color:var(--sub)">회원 탈퇴 <i class="c">4</i></span></div>
             </div>
             <div class="ph-tab"><span>달력</span><span>카테고리</span><span><i class="plus">＋</i></span><span>검색</span><span class="on">설정</span></div>
           </div></div>
 
         <div class="fr"><div class="fr-l"><span class="kind warn">DIALOG</span>② 회원 탈퇴 (체크 전)</div>
           <div class="ph auto" style="height:320px"><div class="ph-scrim mid"><div class="dlg"><div class="dlg-t">탈퇴하기</div>
-            <div class="dlg-b">계정과 지출 기록 1,284건이 모두 삭제되며 되돌릴 수 없습니다. <i class="c">5</i></div>
+            <div class="dlg-b">계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다. <i class="c">5</i></div>
             <div class="wf-row" style="justify-content:center"><span class="wf-check"></span><span style="font-size:11px">위 내용을 확인했습니다. <i class="c">6</i></span></div>
             <div class="dlg-f"><span class="wf-btn">취소</span><span class="wf-btn dis">탈퇴하기 <i class="c">7</i></span></div></div></div></div></div>
 
         <div class="fr"><div class="fr-l"><span class="kind warn">DIALOG</span>③ 회원 탈퇴 (체크 후 · 진행 중)</div>
           <div class="ph auto" style="height:320px"><div class="ph-scrim mid"><div class="dlg"><div class="dlg-t">탈퇴하기</div>
-            <div class="dlg-b">계정과 지출 기록 1,284건이 모두 삭제되며 되돌릴 수 없습니다.</div>
+            <div class="dlg-b">계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다.</div>
             <div class="wf-row" style="justify-content:center"><span class="wf-check on">✓</span><span style="font-size:11px">위 내용을 확인했습니다.</span></div>
             <div class="dlg-f"><span class="wf-btn dis">취소</span><span class="wf-btn dngr pri"><span class="wf-spin" style="border-top-color:#fff"></span></span></div></div></div></div></div>
 
@@ -1509,8 +1509,8 @@
         <tr><td><i class="c">2</i></td><td>화면 모드</td><td>시스템 설정 따름(기본) / 라이트 / 다크. 이 기기에만 저장. 누르면 즉시 적용.</td></tr>
         <tr><td><i class="c">3</i></td><td>[로그아웃]</td><td>확인 없이 실행 → <code>/login</code>. 실패하면 ⑤.
           <div class="stl"><span class="tag">BTN</span><div class="stl-t"><span class="k">기본 상태</span><span>활성</span><span class="k">비활성</span><span>요청 중</span></div></div></td></tr>
-        <tr><td><i class="c">4</i></td><td>[회원 탈퇴]</td><td>화면 맨 아래, 눈에 덜 띄는 텍스트 버튼. 누르면 ② (건수를 불러오는 동안 버튼 로딩).</td></tr>
-        <tr><td><i class="c">5</i></td><td>탈퇴 안내</td><td>전체 기록 건수를 넣는다. 문구 초안 <span class="cp">"계정과 지출 기록 {N}건이 모두 삭제되며 되돌릴 수 없습니다."</span></td></tr>
+        <tr><td><i class="c">4</i></td><td>[회원 탈퇴]</td><td>화면 오른쪽 아래, 눈에 덜 띄는 텍스트 버튼. 누르면 ②.</td></tr>
+        <tr><td><i class="c">5</i></td><td>탈퇴 안내</td><td>문구 초안 <span class="cp">"계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다."</span></td></tr>
         <tr><td><i class="c">6</i></td><td>확인 체크</td><td>기본 꺼짐. 문구 <span class="cp">"위 내용을 확인했습니다."</span></td></tr>
         <tr><td><i class="c">7</i></td><td>[탈퇴하기]</td><td>성공: 세션 종료 → <code>/login?reason=withdrawn</code>. 진행 중에는 [취소]·[탈퇴하기] 모두 비활성, 다이얼로그를 닫을 수 없다 (③).
           <div class="stl"><span class="tag">BTN</span><div class="stl-t"><span class="k">기본 상태</span><span>비활성</span><span class="k">활성</span><span>확인 체크</span><span class="k">비활성</span><span>요청 중 · 오프라인</span></div></div></td></tr>
@@ -1556,7 +1556,7 @@
       <tr><td>v0.9</td><td>2026-11-20</td><td>SC-06 등록 저장 성공 시 달력으로 옮기지 않고 저장 완료 알림(⑭) 후 폼을 처음 값으로 되돌리도록 변경. page-spec 동기화.</td></tr>
       <tr><td>v0.10</td><td>2026-11-24</td><td>선택 가능 연도를 2020년 1월 ~ 2099년 12월로 고정(가장 오래된 기록 기준 삭제). 기록 없는 과거 해로도 옮길 수 있게 함. SC-03 ⑥을 2020년 1월로, 검색 전체 기간 시작을 2020년 1월로 변경. SC-04 ⑧ 2020년에서 ‹ 비활성. page-spec 동기화.</td></tr>
       <tr><td>v0.11</td><td>2026-11-30</td><td>SC-03 하루 목록 요약, SC-04 기간·목록 요약, SC-05 결과 요약에서 <code>·</code> 구분을 빼고 합계를 primary 색으로 변경. SC-05 기간 지정 결과 없음 문구를 "해당 기간 내 '{검색어}' 검색 결과가 없습니다."로 변경(조사 없앰). SC-05 결과 요약에서 기간을 뺌. page-spec 동기화.</td></tr>
-      <tr><td>v0.12</td><td>2026-12-01</td><td>SC-01 다른 탭에 갔다 돌아오면 검색 탭은 마지막 검색어를 유지하지 않고 기본 상태로 가도록 변경. page-spec 동기화.</td></tr>
+      <tr><td>v0.12</td><td>2026-12-01</td><td>SC-01 다른 탭에 갔다 돌아오면 검색 탭은 마지막 검색어를 유지하지 않고 기본 상태로 가도록 변경. SC-10 [회원 탈퇴]를 오른쪽 아래로 옮기고, 탈퇴 안내에서 기록 건수를 뺌. page-spec 동기화.</td></tr>
       <tr><td>v0.2</td><td>2026-10-21</td><td>결정 필요 항목 38건 반영(입력 규칙, 폼 검증을 [저장] 상시 활성 방식으로, 정렬은 펼침 메뉴, 기간 선택·검색·계산기·반복 범위 세부, 상태·오류 처리). page-spec 동기화, 로그인 소개 문구 반영.</td></tr>
     </table>
   </div>

@@ -4,7 +4,6 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useAccountSummary } from "@/hooks/useAccountSummary";
 import { useDayExpenses } from "@/hooks/useDayExpenses";
 import { useCachedMonthTotals, useMonthTotals } from "@/hooks/useMonthTotals";
 import { createQueryClient } from "@/states/tanstackQuery/queryClient";
@@ -154,16 +153,5 @@ describe("useDayExpenses (데이터 아키텍처 8-4 dayExpenses)", () => {
     });
 
     await vi.waitFor(() => expect(result.current.data).toEqual(items));
-  });
-});
-
-describe("useAccountSummary (데이터 아키텍처 8-4 accountSummary)", () => {
-  it("GET /api/me의 계정 요약을 돌려준다", async () => {
-    const summary = { email: "a@b.c", totalCount: 3 };
-    mockFetch({ "/api/me": summary });
-    const { wrapper } = setup();
-    const { result } = renderHook(() => useAccountSummary(), { wrapper });
-
-    await vi.waitFor(() => expect(result.current.data).toEqual(summary));
   });
 });

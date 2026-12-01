@@ -137,6 +137,29 @@ describe("Dialog (CG ⑧)", () => {
       screen.getByRole("button", { name: "취소", hidden: true }),
     ).toBeDisabled();
   });
+
+  it("confirmDisabled면 실행 버튼만 누를 수 없다 (탈퇴 확인 체크 전)", () => {
+    render(
+      <Dialog
+        open
+        title="탈퇴하기"
+        confirmLabel="탈퇴하기"
+        confirmVariant="danger"
+        onConfirm={() => {}}
+        cancelLabel="취소"
+        onCancel={() => {}}
+        confirmDisabled
+      >
+        본문
+      </Dialog>,
+    );
+    expect(
+      screen.getByRole("button", { name: "탈퇴하기", hidden: true }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "취소", hidden: true }),
+    ).toBeEnabled();
+  });
 });
 
 describe("BottomSheet (CG ⑦)", () => {

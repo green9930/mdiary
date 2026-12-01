@@ -123,6 +123,7 @@
 | `font-num`  | Rubik → Noto Sans KR           | 금액, 달력 날짜·금액, 건수, 카운터, 비율. Rubik은 한글이 없어 "원·건"은 Noto Sans KR로 이어진다 |
 | `font-logo` | Tenada                         | 로고 "다씀"만                                                                                   |
 
+- 줄바꿈은 모든 글자에서 단어 단위로 한다(`word-break: keep-all`). 한 단어가 줄보다 길면 그 단어만 글자 단위로 나눈다(`overflow-wrap: break-word`). `body`에 한 번 걸고 요소마다 다시 쓰지 않는다.
 - 숫자 열을 세로로 맞출 때는 `font-variant-numeric: tabular-nums`(Tailwind `tabular-nums`)를 켠다. Rubik은 고정폭 숫자를 지원한다.
 
 ### 3-2. 크기 단계

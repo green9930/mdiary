@@ -53,9 +53,7 @@ const DetailBody = ({ detail }: DetailBodyProps) => {
       <div className="flex items-start gap-3">
         <CategoryIcon category={expense.category} />
         <div className="flex min-w-0 flex-col">
-          <p className="text-title-md break-words text-text01">
-            {expense.title}
-          </p>
+          <p className="text-title-md text-text01">{expense.title}</p>
           <p className="text-caption text-text02">
             {convertCategoryLabel(expense.category)}
           </p>
@@ -66,7 +64,7 @@ const DetailBody = ({ detail }: DetailBodyProps) => {
       </p>
       <p className="text-body text-text02">{formatFullDate(expense.date)}</p>
       {expense.content && (
-        <p className="rounded-md bg-surface p-3 text-body wrap-break-word whitespace-pre-wrap text-text01">
+        <p className="rounded-md bg-surface p-3 text-body whitespace-pre-wrap text-text01">
           {expense.content}
         </p>
       )}

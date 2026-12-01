@@ -148,6 +148,7 @@ const CalculatorSheet = ({
           aria-live="polite"
           className="flex min-h-24 flex-col items-end justify-end gap-1 text-right"
         >
+          {/* 식은 단어가 아니므로 글자 단위로 줄을 바꾼다 */}
           <p className="font-num text-body break-all text-text02">
             {calculator.expression}
           </p>

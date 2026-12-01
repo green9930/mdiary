@@ -143,13 +143,6 @@ export interface CategoryStats {
   categories: { category: CategoryType; total: number; count: number }[];
 }
 
-/** 계정 요약 (`GET /api/me`) */
-export interface AccountSummary {
-  email: string;
-  /** 저장된 모든 기록 건수 */
-  totalCount: number;
-}
-
 /** 상세의 반복 정보 (데이터 아키텍처 6장 SC-08): 목록의 반복 정보 + 결제일·기간 */
 export type ExpenseDetailSeriesType = ExpenseListSeriesType & {
   /** 원래 결제일 (말일 조정 전) */

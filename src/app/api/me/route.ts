@@ -1,12 +1,17 @@
-import { getAccountStats } from "@/server/accountService";
+import { deleteUserAccount } from "@/server/accountService";
 import { withApiErrors } from "@/server/apiResponse";
-import { getSessionUser, unauthorized } from "@/server/session";
+import {
+  clearSessionCookies,
+  getSessionUser,
+  unauthorized,
+} from "@/server/session";
 
-// 계정 요약: 이메일·전체 건수 (데이터 아키텍처 8-1)
-export const GET = withApiErrors(async () => {
+// 탈퇴: 사용자와 모든 데이터를 지우고 세션 쿠키를 지운다 (데이터 아키텍처 9장)
+export const DELETE = withApiErrors(async () => {
   const user = await getSessionUser();
   if (!user) return unauthorized();
 
-  const stats = await getAccountStats(user.id);
-  return Response.json({ email: user.email, ...stats });
+  await deleteUserAccount(user.id);
+  await clearSessionCookies();
+  return new Response(null, { status: 204 });
 });

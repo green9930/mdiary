@@ -15,6 +15,15 @@ describe("apiFetch (데이터 아키텍처 8-3)", () => {
     await expect(apiFetch("/api/expenses")).resolves.toEqual({ items: [] });
   });
 
+  it("본문 없는 성공(204)은 undefined", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, { status: 204 }),
+    );
+    await expect(apiFetch("/api/me", { method: "DELETE" })).resolves.toBe(
+      undefined,
+    );
+  });
+
   it("실패하면 상태와 code를 담은 ApiError를 던진다", async () => {
     respond(401, { code: "UNAUTHORIZED" });
     const error = await apiFetch("/api/expenses").catch((e: unknown) => e);

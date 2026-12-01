@@ -20,7 +20,6 @@
 | D7  | ID                                | UUID v7                                                                                                 |
 | D8  | 검색 인덱스                       | 두지 않는다. 사용자·날짜 인덱스로 범위를 좁힌 뒤 부분 일치                                              |
 | D9  | 구버전 이전                       | Firebase Admin SDK 내보내기 스크립트 → 이전 스크립트로 새 계정에 넣는다                                 |
-| D10 | 탈퇴 안내 건수                    | 저장된 모든 행 (미리 만들어진 미래 반복 건 포함)                                                        |
 | D11 | 범위 수정에서 날짜의 달을 바꿀 때 | 이후 전체는 Δ개월 뒤로 밀고(끝 달 포함), 이 건부터 N개월은 달을 바꿀 수 없다. 앞 달로는 이번 건만 (5-3) |
 
 ## 2. 스택과 연결
@@ -250,7 +249,7 @@ Better Auth 기본 스키마(`user`, `session`, `account`, `verification`)를 Pr
 | SC-06 | 제목 추천                       | 아래 표                                                                                                                     |
 | SC-08 | 기록 1건 + 반복 정보            | 행 + 묶음(종류, 결제일, 계속 여부, 첫·마지막 행의 달, `seq`·`totalCount`, `installmentTotal`)                               |
 | SC-09 | 범위 미리보기                   | 5-6                                                                                                                         |
-| SC-10 | 이메일, 전체 기록 건수          | `COUNT(*)` 저장된 모든 행 (D10)                                                                                             |
+| SC-10 | 이메일                          | 세션의 사용자                                                                                                               |
 
 - 기간은 시작 달 1일 ~ 끝 달 말일. 검색 "전체 기간"은 2020년 1월 1일 ~ 이번 달 말일.
 - 대소문자 무시는 `ILIKE`가 맡는다. 일치 부분 강조와 "내용 일치 줄" 자르기는 클라이언트가 한다.
@@ -341,7 +340,6 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 
 | 메서드 · 경로                 | 요청                                                                 | 응답                                                                       | 화면              |
 | ----------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------- |
-| `GET /api/me`                 | –                                                                    | `{ email, totalCount }`                                                    | 공통, SC-10       |
 | `DELETE /api/me`              | –                                                                    | 204                                                                        | SC-10 탈퇴        |
 | `GET /api/calendar`           | `month=YYYY-MM`                                                      | `{ total, days: [{ date, total }] }`                                       | SC-03             |
 | `GET /api/expenses`           | `date=YYYY-MM-DD`                                                    | `{ items }` (등록 순, 페이지 없음)                                         | SC-03 하루 목록   |
@@ -390,7 +388,6 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 
 | 쿼리 키                                          | API                                                                        |
 | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| `["accountSummary"]`                             | `/api/me`                                                                  |
 | `["monthTotals", month]`                         | `/api/calendar`                                                            |
 | `["dayExpenses", date]`                          | `/api/expenses?date=`                                                      |
 | `["categoryStats", from, to]`                    | `/api/stats`                                                               |
@@ -400,7 +397,7 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 | `["expenseDetail", id]`                          | `/api/expenses/:id`                                                        |
 | `["scopePreview", id, scope, n, date]`           | `/api/expenses/:id/scope` (시트를 열 때마다 새로 받는다. 무효화 대상 아님) |
 
-- 등록·수정·삭제가 성공하면 `accountSummary`, `monthTotals`, `dayExpenses`, `categoryStats`, `categoryExpenses`, `searchResults`, `titleSuggestions`, `expenseDetail`을 모두 무효화한다. 범위 수정은 여러 달에 걸치므로 키를 골라 지우지 않는다.
+- 등록·수정·삭제가 성공하면 `monthTotals`, `dayExpenses`, `categoryStats`, `categoryExpenses`, `searchResults`, `titleSuggestions`, `expenseDetail`을 모두 무효화한다. 범위 수정은 여러 달에 걸치므로 키를 골라 지우지 않는다.
 
 ## 9. 탈퇴
 

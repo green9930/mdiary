@@ -34,7 +34,7 @@ const readCode = async (response: Response): Promise<string | null> => {
 };
 
 /**
- * 브라우저 → 서버 요청의 공통 처리. 성공하면 JSON 본문을, 실패하면 ApiError를 던진다.
+ * 브라우저 → 서버 요청의 공통 처리. 성공하면 JSON 본문(204면 undefined)을, 실패하면 ApiError를 던진다.
  * 네트워크 오류는 fetch의 오류를 그대로 던진다. 401은 QueryClient가 받아 로그인으로 보낸다
  */
 export const apiFetch = async <T>(
@@ -47,5 +47,7 @@ export const apiFetch = async <T>(
   });
   if (!response.ok)
     throw new ApiError(response.status, await readCode(response));
+  // 본문 없는 성공 (204, 탈퇴)
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 };

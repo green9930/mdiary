@@ -1,3 +1,3 @@
-import type { THEMES } from "@/shared/themeConstants";
+import type { THEMES } from "@/shared/sharedConstants";
 
 export type ThemeType = (typeof THEMES)[number];

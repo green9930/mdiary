@@ -3,8 +3,6 @@
  * (예: `[QUERY_KEYS.monthTotals, "2026-10"]`)
  */
 export const QUERY_KEYS = {
-  /** 계정 요약: 이메일·전체 건수 (`/api/me`) */
-  accountSummary: "accountSummary",
   /** 한 달의 날짜별 합계·월 합계 (`/api/calendar`) */
   monthTotals: "monthTotals",
   /** 하루 기록 목록 (`/api/expenses?date=`) */
@@ -25,7 +23,6 @@ export const QUERY_KEYS = {
 
 /** 등록·수정·삭제가 성공하면 무효화하는 키. 범위 수정은 여러 달에 걸치므로 키를 골라 지우지 않는다 */
 export const EXPENSE_QUERY_KEYS = [
-  QUERY_KEYS.accountSummary,
   QUERY_KEYS.monthTotals,
   QUERY_KEYS.dayExpenses,
   QUERY_KEYS.categoryStats,

@@ -64,6 +64,8 @@ export const BTN_TEXTS = {
   cancel: "취소",
   calculate: "계산",
   apply: "적용",
+  withdraw: "회원 탈퇴",
+  withdrawConfirm: "탈퇴하기",
 } as const;
 
 /** 불러오기 상태 문구 (와이어프레임 CM ②~④) */
@@ -126,6 +128,24 @@ export const DIALOG_TEXTS = {
   deleteContinuousEnd: "이 건부터 반복이 종료됩니다. 삭제하시겠습니까?",
   notFoundTitle: "기록 없음",
   notFoundBody: "이미 삭제된 기록입니다.",
+  /** 회원 탈퇴 (SC-10 ②~④) */
+  withdrawTitle: "탈퇴하기",
+  withdrawBody: "계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다.",
+  withdrawCheck: "위 내용을 확인했습니다.",
+  withdrawFailed: `탈퇴하지 못했습니다. ${RETRY_LATER}`,
+} as const;
+
+/** 설정 화면 문구 (화면 명세 SC-10) */
+export const SETTINGS_TEXTS = {
+  account: "계정",
+  theme: "화면 모드",
+} as const;
+
+/** 화면 모드 이름 (SC-10) */
+export const THEME_TEXTS = {
+  system: "시스템",
+  light: "라이트",
+  dark: "다크",
 } as const;
 
 /** 조회 기간 문구 (화면 명세 SC-04·SC-05 기간, 공통 규약 날짜 표시). 월은 `2026년 10월` 형식 문자열로 받는다 */
@@ -421,6 +441,15 @@ export const WEEKDAY_LABELS = [
 export const COOKIES = {
   /** 화면 모드 (SC-10). 이 기기에만 저장하므로 쿠키에 둔다. 서버가 첫 화면부터 html의 data-theme를 그려 깜빡이지 않는다 */
   theme: "theme",
+} as const;
+
+/** 화면 모드 값 (SC-10) */
+export const THEMES = ["system", "light", "dark"] as const;
+
+/** 화면 모드 쿠키 (SC-10) */
+export const THEME_RULES = {
+  /** 쿠키 보관 기간(초): 브라우저가 허용하는 최대 400일 */
+  cookieMaxAge: 400 * 24 * 60 * 60,
 } as const;
 
 /** 하단 탭 바의 탭 (화면 명세 SC-01). ＋ 등록 버튼은 가운데에 따로 둔다 */

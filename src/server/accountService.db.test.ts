@@ -1,55 +1,91 @@
 import { v7 as uuidv7 } from "uuid";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { getAccountStats } from "@/server/accountService";
+import { deleteUserAccount } from "@/server/accountService";
 import { prisma } from "@/server/db";
 
-const userId = "account-service-user";
-const otherId = "account-service-other";
-
-const insert = (dates: string[], owner = userId) =>
-  prisma.expense.createMany({
-    data: dates.map((date) => ({
-      id: uuidv7(),
-      userId: owner,
-      date: new Date(date),
-      title: "기록",
-      category: "ETC" as const,
-      amount: 1000,
-    })),
-  });
-
-beforeAll(async () => {
-  await prisma.user.createMany({
-    data: [
-      { id: userId, name: "테스트", email: "account-service@mdiary.local" },
-      { id: otherId, name: "다른", email: "account-service-o@mdiary.local" },
-    ],
-  });
-});
-
-beforeEach(async () => {
-  await prisma.expense.deleteMany({
-    where: { userId: { in: [userId, otherId] } },
-  });
-});
-
 afterAll(async () => {
-  await prisma.user.deleteMany({ where: { id: { in: [userId, otherId] } } });
   await prisma.$disconnect();
 });
 
-describe("getAccountStats (데이터 아키텍처 6장 전체 기록 건수)", () => {
-  it("그 사용자의 전체 기록 건수를 돌려준다", async () => {
-    await insert(["2026-10-18", "2023-05-01", "2030-01-01"]);
-    await insert(["2026-10-18"], otherId);
+describe("deleteUserAccount (데이터 아키텍처 9장 탈퇴)", () => {
+  const leaverId = "account-service-leaver";
+  const stayerId = "account-service-stayer";
+  const ids = [leaverId, stayerId];
 
-    expect(await getAccountStats(userId)).toEqual({ totalCount: 3 });
+  // 사용자마다 기록·반복·세션·로그인 계정을 하나씩 만든다
+  const createOwner = async (id: string) => {
+    await prisma.user.create({
+      data: { id, name: "탈퇴", email: `${id}@mdiary.local` },
+    });
+    const seriesId = uuidv7();
+    await prisma.series.create({
+      data: { id: seriesId, userId: id, type: "RECURRING", billingDay: 5 },
+    });
+    await prisma.expense.create({
+      data: {
+        id: uuidv7(),
+        userId: id,
+        date: new Date("2026-10-05"),
+        title: "월세",
+        category: "LIVING",
+        amount: 500000,
+        seriesId,
+        seq: 1,
+      },
+    });
+    await prisma.session.create({
+      data: {
+        id: `${id}-session`,
+        token: `${id}-token`,
+        userId: id,
+        expiresAt: new Date("2099-01-01"),
+      },
+    });
+    await prisma.account.create({
+      data: {
+        id: `${id}-account`,
+        accountId: id,
+        providerId: "google",
+        userId: id,
+      },
+    });
+  };
+
+  const countRows = async (id: string) => ({
+    user: await prisma.user.count({ where: { id } }),
+    expense: await prisma.expense.count({ where: { userId: id } }),
+    series: await prisma.series.count({ where: { userId: id } }),
+    session: await prisma.session.count({ where: { userId: id } }),
+    account: await prisma.account.count({ where: { userId: id } }),
   });
 
-  it("기록이 없으면 0건", async () => {
-    await insert(["2020-01-01"], otherId);
+  beforeEach(async () => {
+    await prisma.user.deleteMany({ where: { id: { in: ids } } });
+    await createOwner(leaverId);
+    await createOwner(stayerId);
+  });
 
-    expect(await getAccountStats(userId)).toEqual({ totalCount: 0 });
+  afterAll(async () => {
+    await prisma.user.deleteMany({ where: { id: { in: ids } } });
+  });
+
+  it("사용자와 기록·반복·세션·로그인 계정을 모두 지우고, 다른 사용자 것은 남긴다", async () => {
+    await deleteUserAccount(leaverId);
+
+    expect(await countRows(leaverId)).toEqual({
+      user: 0,
+      expense: 0,
+      series: 0,
+      session: 0,
+      account: 0,
+    });
+    expect(await countRows(stayerId)).toEqual({
+      user: 1,
+      expense: 1,
+      series: 1,
+      session: 1,
+      account: 1,
+    });
   });
 });

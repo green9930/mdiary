@@ -1,17 +1,16 @@
-import SignOutButton from "@/components/auth/SignOutButton";
+import { cookies } from "next/headers";
+
+import SettingsView from "@/components/settings/SettingsView";
 import { requireSessionUser } from "@/server/session";
-import { PAGE_TITLES, PATHS } from "@/shared/sharedConstants";
+import { COOKIES, PATHS } from "@/shared/sharedConstants";
+import { parseTheme } from "@/shared/theme";
 
-// 임시: F9에서 설정 화면으로 바꾼다. [로그아웃]만 F1에서 먼저 넣는다
+// 설정 (화면 명세 SC-10). 이메일은 세션에서, 화면 모드는 이 기기의 쿠키에서 읽는다
 const SettingsPage = async () => {
-  await requireSessionUser(PATHS.settings);
+  const user = await requireSessionUser(PATHS.settings);
+  const theme = parseTheme((await cookies()).get(COOKIES.theme)?.value);
 
-  return (
-    <main className="space-y-6 p-4">
-      <h1 className="text-title-lg">{PAGE_TITLES.settings}</h1>
-      <SignOutButton />
-    </main>
-  );
+  return <SettingsView email={user.email} theme={theme} />;
 };
 
 export default SettingsPage;
