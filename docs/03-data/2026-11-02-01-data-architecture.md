@@ -421,10 +421,10 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 **절차**
 
 1. 새 서비스에 Google로 가입한다 (이전 대상 계정 생성).
-2. **내보내기** (로컬에서 1번): Firebase Admin SDK로 `username == 본인 표시 이름`인 문서를 JSON으로 저장한다. 서비스 계정 키는 Firebase 콘솔에서 발급해 저장소 밖에 두고 경로를 환경 변수로 넘긴다. 결과 JSON도 저장소에 넣지 않는다.
-3. **확인 실행**: 이전 스크립트를 `--dry-run`으로 돌려 건수, 월별 합계, 변환하지 못한 문서(금액이 숫자가 아님, 제목 25자 초과, 날짜 형식 오류 등)를 출력한다.
-4. **이전**: 문제가 없으면 한 트랜잭션으로 넣는다. 모두 반복 없는 기록(`seriesId = null`)이다. 대상 계정에 이미 기록이 있으면 멈춘다 (두 번 넣지 않기).
-5. **대조**: 구버전과 새 서비스의 월별 건수·합계를 비교한다.
+2. **내보내기** (로컬에서 1번, `pnpm migrate:export`): Firebase Admin SDK로 `username == 본인 표시 이름`인 문서를 JSON으로 저장한다. 서비스 계정 키는 Firebase 콘솔에서 발급해 저장소 밖에 두고 경로를 `GOOGLE_APPLICATION_CREDENTIALS`로 넘긴다. 결과 JSON도 저장소 밖에 둔다 (저장소 안 경로는 거부한다).
+3. **확인 실행** (`pnpm migrate:import`, 기본 동작): 건수, 월별 합계, 변환하지 못한 문서를 출력하고 DB에 쓰지 않는다. 검증은 등록 요청과 같은 규칙(`createExpenseSchema`)이다: 금액이 숫자만 있는 문자열이 아니거나 범위 밖, 제목 없음·25자 초과, 내용 200자 초과, 날짜 형식 오류·2020년 이전, 모르는 카테고리. 개인 데이터라 제목·내용은 출력하지 않고 문서 id·날짜·오류 필드만 보여 준다.
+4. **이전** (`--apply --yes`): 변환하지 못한 문서가 하나라도 있으면 멈춘다 (JSON을 고친 뒤 다시 실행). 대상 DB는 `LEGACY_TARGET_DATABASE_URL`로만 정하고, `--yes`가 없으면 대상 DB 호스트·계정·건수만 보여 주고 멈춘다. 한 트랜잭션으로 넣는다. 모두 반복 없는 기록(`seriesId = null`)이다. 날짜순(같은 날은 내보낸 순서)으로 id(UUID v7)를 만든다. 대상 계정에 이미 기록이 있으면 멈춘다 (두 번 넣지 않기).
+5. **대조**: 이전 직후, 그리고 이전 뒤 확인 실행 때마다 구버전 JSON과 DB의 월별 건수·합계를 비교해 다른 달만 출력한다.
 6. 이전이 끝나면 구버전 Firebase 프로젝트를 닫거나 키를 교체한다 (구버전 `main` 브랜치에 `.env`가 커밋된 적이 있다).
 
-스크립트는 `scripts/migrate-legacy/`에 두고 4단계에서 만든다.
+변환은 `src/lib/legacyUtils.ts`, 넣기·DB 합계는 `src/server/legacyImportService.ts`, 실행 진입점은 `scripts/migrate-legacy/`(`export.mts`, `import.mts`)에 둔다.
