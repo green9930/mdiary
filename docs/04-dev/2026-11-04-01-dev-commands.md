@@ -107,7 +107,20 @@ Neon development에는 이미 테이블과 개발 데이터가 있으므로 새 
 - 변환하지 못한 문서가 하나라도 있으면 `--apply`가 멈춘다. 표의 문서 id로 JSON을 고친 뒤 다시 실행한다.
 - 대상 계정에 기록이 이미 있으면 넣지 않는다 (두 번 넣지 않기).
 
-## 8. 자동으로 도는 검사
+## 8. 배포 (Vercel)
+
+운영 브랜치는 `renewal-main`이다. push하면 Vercel이 운영에 배포한다. 다른 브랜치·PR은 빌드하지 않는다 (`vercel.json`의 `ignoreCommand`).
+
+| 명령                                                                                | 하는 일                                                                                                      |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `DIRECT_URL=<운영 직접 주소> pnpm db:deploy`                                        | 운영 Neon(`production`)에 마이그레이션을 적용한다. 스키마가 바뀐 커밋을 배포하기 전에 사용자가 직접 실행한다 |
+| `curl -H "Authorization: Bearer <CRON_SECRET>" https://<운영 주소>/api/cron/extend` | 정기 작업(계속 반복 연장)을 직접 한 번 부른다. 비밀값이 대화에 남지 않게 터미널에서 직접 실행한다            |
+
+- Vercel 환경 변수(Production): `DATABASE_URL`(풀링 주소)·`DIRECT_URL`(직접 주소)은 Neon `production`, 끝에 `sslmode=verify-full`. `BETTER_AUTH_URL`은 운영 주소. `BETTER_AUTH_SECRET`·`CRON_SECRET`은 개발과 다른 새 값. `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`. `E2E_TEST_LOGIN`은 넣지 않는다.
+- Google Cloud 콘솔의 OAuth 클라이언트에 운영 리다이렉트 주소 `https://<운영 주소>/api/auth/callback/google`을 추가한다.
+- 함수 리전은 Neon과 같은 서울(`icn1`), 정기 작업은 매일 한국 시간 새벽 3시(`0 18 * * *`, UTC)다 (`vercel.json`). Vercel Cron은 `CRON_SECRET`을 `Authorization` 헤더에 붙여 부른다.
+
+## 9. 자동으로 도는 검사
 
 | 시점                         | 실행                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------ |

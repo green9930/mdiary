@@ -31,7 +31,7 @@
 | 인증      | Better Auth + Prisma 어댑터, Google 제공자                         |
 | 서버      | Next.js 16 Route Handlers (`src/app/api/**/route.ts`), Node 런타임 |
 | 검증      | 서버·클라이언트가 같은 스키마(zod)를 쓴다                          |
-| 정기 작업 | Vercel Cron (Hobby: 하루 1번)                                      |
+| 정기 작업 | Vercel Cron (Hobby: 하루 1번, 한국 시간 새벽 3시)                  |
 
 환경 변수(값은 저장소에 두지 않는다):
 
