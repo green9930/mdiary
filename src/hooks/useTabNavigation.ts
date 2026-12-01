@@ -15,8 +15,10 @@ const findTab = (pathname: string): TabType | undefined =>
   );
 
 // 탭마다 마지막으로 본 주소. 다른 탭에 갔다 돌아오면 이 주소로 간다.
-// 조회 조건이 URL에 있으므로 주소만 기억하면 기간·필터·검색어가 유지된다.
+// 조회 조건이 URL에 있으므로 주소만 기억하면 기간·필터가 유지된다.
+// 검색 탭은 기억하지 않고 늘 기본 상태로 간다
 const lastUrls = new Map<string, string>();
+const RESET_TAB_PATHS: string[] = [PATHS.search];
 
 /** 테스트용 */
 export const clearTabUrls = () => {
@@ -32,7 +34,8 @@ export const useTabNavigation = () => {
   const current = findTab(pathname);
 
   useEffect(() => {
-    if (current) lastUrls.set(current.path, url);
+    if (current && !RESET_TAB_PATHS.includes(current.path))
+      lastUrls.set(current.path, url);
   }, [current, url]);
 
   // 현재 탭을 다시 누르면 기본 상태, 다른 탭은 마지막으로 본 상태

@@ -58,6 +58,7 @@ export const CATEGORY_PERIOD_RULES = {
 export const SEARCH_RULES = {
   keywordMax: 50, // 검색어 최대 글자 수 (앞뒤 공백 제거 후)
   defaultMonths: 12, // 기본 기간: 이번 달을 포함한 최근 1년
+  snippetLead: 10, // 내용 일치 줄에서 일치 앞에 남기는 글자 수
 } as const;
 
 /** 목록 규칙 (화면 명세 공통 정책값) */

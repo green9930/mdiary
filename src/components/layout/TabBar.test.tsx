@@ -96,6 +96,14 @@ describe("TabBar (SC-01)", () => {
     );
   });
 
+  it("검색 탭은 다른 탭에 갔다 돌아오면 기본 상태로 간다", () => {
+    goTo("/search?q=커피&period=all");
+    const { rerender } = render(<TabBar />);
+    goTo("/categories");
+    rerender(<TabBar />);
+    expect(tab("검색")).toHaveAttribute("href", "/search");
+  });
+
   it("현재 탭을 다시 누르면 기본 상태로 간다", () => {
     goTo("/?month=2026-08&date=2026-08-14");
     render(<TabBar />);

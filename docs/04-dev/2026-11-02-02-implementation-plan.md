@@ -53,10 +53,11 @@
 - [x] F7 카테고리별
   - [x] F7-1 기간·요약·비중 (SC-04 `CategoriesView`, 기간 드롭다운 `PeriodDropdown`·기간 선택 시트 `PeriodPickerSheet`(SC-05와 같이 씀, 월 격자는 `MonthPickerGrid`의 기간 표시), 빠른 선택·라벨·한도 `lib/periodUtils.ts`, 쿼리 정리·비중 `lib/categoriesUtils.ts`, URL 상태 `useCategoriesQuery`, 비중 그래프 `CategoryShareChart`, `GET /api/stats`·`server/statsService.ts`(조회 직전 연장), 규칙 `CATEGORY_PERIOD_RULES`·`LIST_RULES`, 기간 문구 `PERIOD_TEXTS`)
   - [x] F7-2 필터 칩·목록·정렬·무한 스크롤 (`CategoryFilterChips`·`CategoryExpenseList`, 상세 시트 연결, `GET /api/expenses?from=`·`server/listService.ts`(목록 항목 모양 공통, 커서로 나눠 받기, 조회 직전 연장), 커서 `server/cursorUtils.ts`, 무한 조회 `useCategoryExpenses`·목록 끝 감지 `useLoadMoreTrigger`, 목록 날짜 `formatListDate`, 칩 줄 스크롤바 숨김 `scrollbar-none`)
-- [ ] F8 검색
+- [x] F8 검색
   - [x] F8-1 검색 입력·기간·결과 요약 (SC-05 `SearchView`, 0.3초 자동 검색·Enter·[지우기], 검색어·기간 정리 `lib/searchUtils.ts`·URL 상태 `useSearchQuery`, 기간 드롭다운 전체 기간(`onSelectAll`)·기간 선택 시트 한도(`maxMonths`, 없으면 한도 없음), 쿼리 기간 정리 `resolvePeriodQuery`, `GET /api/search`·`listService.ts`의 `getSearchExpenses`(LIKE 특수문자 이스케이프, 첫 장에 건수·합계, 조회 직전 연장), 무한 조회 `useSearchResults`, `TextInput`의 `ref`·`aria-label`·`enterKeyHint`·`showCounter`, 규칙 `SEARCH_RULES`, 문구 `SEARCH_TEXTS`)
-  - [ ] F8-2 결과 목록 ← 다음
-- [ ] F9 ~ F12
+  - [x] F8-2 결과 목록 (`SearchResultList`(월 구분 줄, 반복 배지, 무한 스크롤), 일치 강조 `HighlightText`, 일치 나누기·내용 일치 줄·월별 묶기 `searchUtils.ts`의 `splitMatches`·`convertContentSnippet`·`groupByMonth`, 뒤에서 자르기 `takeLastChars`, 상세 시트 연결)
+- [ ] F9 ← 다음
+- [ ] F10 ~ F12
 
 미뤄 둔 작업:
 

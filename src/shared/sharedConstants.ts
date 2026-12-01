@@ -175,6 +175,10 @@ export const SEARCH_TEXTS = {
     `해당 기간 내 '${keyword}' 검색 결과가 없습니다.`,
   /** 결과 없음: 전체 기간 */
   noResults: (keyword: string) => `'${keyword}' 검색 결과가 없습니다.`,
+  /** 결과 항목의 날짜와 내용 일치 줄 사이 (`10.03 · 쿠팡프레시 주문`) */
+  contentSeparator: " · ",
+  /** 내용 일치 줄의 앞을 잘랐을 때 */
+  cutMark: "…",
 } as const;
 
 // 반복 문구가 서로 이어 쓰는 말

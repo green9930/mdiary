@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   type SubmitEvent,
   useEffect,
@@ -11,18 +12,22 @@ import {
 import IconButton from "@/components/elements/IconButton";
 import Spinner from "@/components/elements/Spinner";
 import TextInput from "@/components/elements/TextInput";
+import ExpenseDetailSheet from "@/components/expense/ExpenseDetailSheet";
 import PeriodDropdown from "@/components/period/PeriodDropdown";
 import PeriodPickerSheet from "@/components/period/PeriodPickerSheet";
+import SearchResultList from "@/components/search/SearchResultList";
 import EmptyState from "@/components/states/EmptyState";
 import LoadError from "@/components/states/LoadError";
 import RefreshErrorBar from "@/components/states/RefreshErrorBar";
 import { SkeletonArea, SkeletonLine } from "@/components/states/Skeleton";
+import { useExpenseSheetQuery } from "@/hooks/useExpenseSheetQuery";
 import { runAfterLayerPops } from "@/hooks/useHistoryLayer";
 import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { useSearchResults } from "@/hooks/useSearchResults";
 import { formatAmount } from "@/lib/amount";
 import { cn } from "@/lib/cn";
 import { monthOf } from "@/lib/date";
+import { editExpensePath } from "@/lib/navigation";
 import { getQueryView } from "@/lib/queryView";
 import { convertSearchPeriod, toSearchKeyword } from "@/lib/searchUtils";
 import { SEARCH_RULES } from "@/shared/expenseConstants";
@@ -52,10 +57,12 @@ const ResultsSkeleton = () => {
   );
 };
 
-// 검색 (화면 명세 SC-05): 검색 입력 + 기간 드롭다운·[기간 선택] + 결과 요약.
-// 입력을 멈추고 0.3초 뒤(Enter는 바로) 주소의 q를 바꿔 검색한다
+// 검색 (화면 명세 SC-05): 검색 입력 + 기간 드롭다운·[기간 선택] + 결과 요약 + 결과 목록.
+// 입력을 멈추고 0.3초 뒤(Enter는 바로) 주소의 q를 바꿔 검색한다. 항목을 누르면 상세 시트
 const SearchView = ({ today }: SearchViewProps) => {
   const thisMonth = monthOf(today);
+  const router = useRouter();
+  const sheet = useExpenseSheetQuery();
   const { query, setKeyword, setPeriod } = useSearchQuery(thisMonth);
   const results = useSearchResults(query.q, query.period);
   const view = getQueryView(results);
@@ -150,12 +157,23 @@ const SearchView = ({ today }: SearchViewProps) => {
             }
           />
         ) : (
-          <p className="flex min-w-0 items-baseline gap-2 text-body text-text01">
-            <span className="truncate">{`${summary.count}${UNITS.count}`}</span>
-            <span className="shrink-0 text-body-strong text-primary tabular-nums">
-              {formatAmount(summary.total)}
-            </span>
-          </p>
+          <>
+            <p className="flex min-w-0 items-baseline gap-2 text-body text-text01">
+              <span className="truncate">{`${summary.count}${UNITS.count}`}</span>
+              <span className="shrink-0 text-body-strong text-primary tabular-nums">
+                {formatAmount(summary.total)}
+              </span>
+            </p>
+            <SearchResultList
+              items={results.data.pages.flatMap((page) => page.items)}
+              keyword={query.q}
+              hasNextPage={results.hasNextPage}
+              loadingMore={results.isFetchingNextPage}
+              loadMoreFailed={results.isFetchNextPageError}
+              onLoadMore={() => void results.fetchNextPage()}
+              onSelect={sheet.open}
+            />
+          </>
         )}
       </div>
     );
@@ -217,6 +235,13 @@ const SearchView = ({ today }: SearchViewProps) => {
         thisMonth={thisMonth}
         onApply={(target) => setPicked({ ...target })}
         onClose={() => setPickerOpen(false)}
+      />
+      <ExpenseDetailSheet
+        expenseId={sheet.expenseId}
+        onClose={sheet.close}
+        onEdit={(id) =>
+          sheet.handleAfterClose(() => router.push(editExpensePath(id)))
+        }
       />
     </main>
   );

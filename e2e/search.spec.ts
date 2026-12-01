@@ -106,4 +106,78 @@ test.describe("검색 (화면 명세 SC-05)", () => {
       page.getByRole("button", { name: "기간: 최근 1년" }),
     ).toBeVisible();
   });
+
+  test("다른 탭에 갔다 탭 바로 돌아오면 검색 전 상태", async ({ page }) => {
+    await page.goto(
+      "/search?q=%EC%95%84%EB%AC%B4%EA%B1%B0%EB%82%98&period=all",
+    );
+    const input = page.getByRole("textbox", { name: "검색어" });
+    await expect(input).toHaveValue("아무거나");
+
+    const nav = page.getByRole("navigation", { name: "주요 화면" });
+    await nav.getByRole("link", { name: "카테고리" }).click();
+    await expect(page).toHaveURL(/\/categories/);
+    await nav.getByRole("link", { name: "검색" }).click();
+    await expect(page).toHaveURL(/\/search$/);
+    await expect(input).toHaveValue("");
+    await expect(
+      page.getByText("제목이나 내용으로 검색할 수 있습니다."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "기간: 최근 1년" }),
+    ).toBeVisible();
+  });
+
+  test("결과를 달마다 보여주고 일치 부분을 강조하며, 항목을 누르면 상세 시트가 열리고 뒤로 닫힌다", async ({
+    page,
+  }) => {
+    await create(page, "2039-02-03", "목록검색 생필품", 32400);
+    await create(
+      page,
+      "2039-01-21",
+      "장보기",
+      12900,
+      "메모\n오늘 목록검색 주문",
+    );
+
+    await page.goto(
+      "/search?q=%EB%AA%A9%EB%A1%9D%EA%B2%80%EC%83%89&from=2039-01&to=2039-02",
+    );
+    await expect(
+      page.getByRole("heading", { name: "2039년 2월" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "2039년 1월" }),
+    ).toBeVisible();
+    const first = page.getByRole("button", { name: /^목록검색 생필품/ });
+    await expect(first.locator("mark")).toHaveText("목록검색");
+    const second = page.getByRole("button", { name: /^장보기/ });
+    await expect(second).toContainText("1.21 · 오늘 목록검색 주문");
+    await expect(second.locator("mark")).toHaveText("목록검색");
+
+    await second.click();
+    const sheet = page.getByRole("dialog", { name: "기록 상세" });
+    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL(/expense=/);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(
+      page.getByRole("textbox", { name: "검색어" }),
+    ).not.toBeFocused();
+  });
+
+  test("목록 끝까지 내리면 50건 뒤를 이어 불러온다", async ({ page }) => {
+    test.slow();
+    for (let i = 1; i <= 55; i += 1)
+      await create(page, "2039-06-01", `넘김검색 ${i}`, i);
+
+    await page.goto(
+      "/search?q=%EB%84%98%EA%B9%80%EA%B2%80%EC%83%89&from=2039-06&to=2039-06",
+    );
+    await expect(page.getByText("55건", { exact: true })).toBeVisible();
+    const items = page.getByRole("button", { name: /^넘김검색 / });
+    await expect(items).toHaveCount(50);
+    await items.last().scrollIntoViewIfNeeded();
+    await expect(items).toHaveCount(55);
+  });
 });

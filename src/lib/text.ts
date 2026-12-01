@@ -16,6 +16,12 @@ export const clampChars = (value: string, max: number) => {
   return chars.length <= max ? value : chars.slice(0, max).join("");
 };
 
+/** 뒤에서부터 max자까지만 남긴다. 이모지를 중간에서 자르지 않는다 */
+export const takeLastChars = (value: string, max: number) => {
+  const chars = graphemes(value);
+  return chars.length <= max ? value : chars.slice(-max).join("");
+};
+
 /** 숫자만 골라 맨 앞 0을 지우고, maxDigits가 있으면 그 자릿수에서 자른다 */
 export const toDigits = (value: string, maxDigits?: number) => {
   const digits = value.replace(/\D/g, "").replace(/^0+/, "");

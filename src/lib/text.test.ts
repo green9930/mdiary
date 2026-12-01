@@ -4,6 +4,7 @@ import {
   clampChars,
   countChars,
   removeControlChars,
+  takeLastChars,
   toDigits,
   toSingleLine,
 } from "@/lib/text";
@@ -92,5 +93,16 @@ describe("toSingleLine (제목: 줄바꿈·탭을 공백으로)", () => {
   it("줄바꿈과 탭을 공백 하나로 바꾼다", () => {
     expect(toSingleLine("점심\n김밥")).toBe("점심 김밥");
     expect(toSingleLine("점심\r\n김밥\t2줄")).toBe("점심 김밥 2줄");
+  });
+});
+
+describe("takeLastChars (검색 내용 일치 줄의 앞부분)", () => {
+  it("뒤에서부터 n자만 남긴다", () => {
+    expect(takeLastChars("가나다라", 2)).toBe("다라");
+    expect(takeLastChars("쿠팡", 10)).toBe("쿠팡");
+  });
+
+  it("이모지를 중간에서 자르지 않는다", () => {
+    expect(takeLastChars("가👨‍👩‍👧나", 2)).toBe("👨‍👩‍👧나");
   });
 });

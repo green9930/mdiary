@@ -21,10 +21,23 @@ vi.mock("next/navigation", () => ({
 const today = "2026-10-21";
 const COUPANG = "%EC%BF%A0%ED%8C%A1";
 
+const result = (id: string, date: string, title: string) => ({
+  id,
+  date,
+  title,
+  content: null,
+  category: "LIVING",
+  amount: 1000,
+});
+
 const found = {
-  items: [],
-  nextCursor: null,
+  items: [result("a", "2026-10-12", "쿠팡 생필품")],
+  nextCursor: "c1",
   summary: { count: 23, total: 345_000 },
+};
+const foundNext = {
+  items: [result("b", "2026-09-21", "쿠팡 정기배송")],
+  nextCursor: null,
 };
 const none = { items: [], nextCursor: null, summary: { count: 0, total: 0 } };
 
@@ -42,7 +55,8 @@ const mockServer = ({ fails = false, pending }: ServerOptions = {}) =>
     if (fails) return Response.json({ code: "INTERNAL" }, { status: 500 });
     const q = url.searchParams.get("q");
     if (q === pending) return new Promise<Response>(() => {});
-    return Response.json(q === "쿠팡" ? found : none);
+    if (q !== "쿠팡") return Response.json(none);
+    return Response.json(url.searchParams.get("cursor") ? foundNext : found);
   });
 
 const client = () => {
@@ -75,13 +89,30 @@ const renderView = (search = "") => {
 
 const input = () => screen.getByRole("textbox", { name: "검색어" });
 
+// 목록 끝이 바로 보이는 것처럼 알린다
+class MockIntersectionObserver {
+  constructor(callback: IntersectionObserverCallback) {
+    queueMicrotask(() =>
+      callback(
+        [{ isIntersecting: true } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      ),
+    );
+  }
+  observe() {}
+  disconnect() {}
+}
+
 beforeEach(async () => {
   vi.clearAllMocks();
   await new Promise((resolve) => setTimeout(resolve, 20));
   resetHistoryLayers();
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("SearchView (화면 명세 SC-05)", () => {
   it("검색어 없이 들어오면 입력에 포커스하고 안내 문구를 보여준다. 기간은 최근 1년", () => {
@@ -232,6 +263,37 @@ describe("SearchView (화면 명세 SC-05)", () => {
         `/search?q=${COUPANG}&from=2020-01&to=2026-10`,
         { scroll: false },
       ),
+    );
+  });
+
+  it("요약 아래에 결과 목록을 달마다 보여주고, 목록 끝에서 다음 장을 이어 받는다", async () => {
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+    const fetch = mockServer();
+    renderView(`q=${COUPANG}`);
+
+    expect(
+      await screen.findByRole("heading", { name: "2026년 10월" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "2026년 9월" }),
+    ).toBeInTheDocument();
+    expect(
+      fetch.mock.calls.some(([request]) =>
+        String(request).includes("cursor=c1"),
+      ),
+    ).toBe(true);
+  });
+
+  it("항목을 누르면 상세 시트를 연다 (기록을 쌓음)", async () => {
+    mockServer();
+    renderView(`q=${COUPANG}&period=all`);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^쿠팡 생필품/ }),
+    );
+    expect(push).toHaveBeenCalledWith(
+      `/search?q=${COUPANG}&period=all&expense=a`,
+      { scroll: false },
     );
   });
 });
