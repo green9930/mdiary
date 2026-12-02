@@ -1,6 +1,8 @@
+import LoginCalendarPreview from "@/components/auth/LoginCalendarPreview";
 import LoginForm from "@/components/auth/LoginForm";
 import Logo from "@/components/layout/Logo";
 import { handleLoginNotice } from "@/lib/authUtils";
+import { convertToKSTStr, monthOf } from "@/lib/date";
 import { safeNextPath } from "@/shared/nextPath";
 import { APP_NAME, LOGIN_TEXTS } from "@/shared/sharedConstants";
 
@@ -22,6 +24,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
         <p className="mt-6 text-body-lg font-bold text-accent">
           {LOGIN_TEXTS.tagline}
         </p>
+        <LoginCalendarPreview month={monthOf(convertToKSTStr())} />
       </div>
       <div className="pb-4">
         <LoginForm

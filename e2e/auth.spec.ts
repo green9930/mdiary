@@ -38,6 +38,30 @@ test.describe("로그인과 세션 (화면 명세 RT)", () => {
     }
   });
 
+  test("낮은 화면에서는 달력 미리보기를 숨기고 버튼을 첫 화면에 둔다 (SC-02)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/login");
+
+    await expect(page.getByTestId("login-calendar-preview")).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Google로 계속하기" }),
+    ).toBeInViewport({ ratio: 1 });
+  });
+
+  test("달력 미리보기가 있어도 버튼은 첫 화면에 있다 (SC-02)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("/login");
+
+    await expect(page.getByTestId("login-calendar-preview")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Google로 계속하기" }),
+    ).toBeInViewport({ ratio: 1 });
+  });
+
   test("로그인 요청이 실패하면 실패 문구를 보여 주고 버튼을 다시 연다", async ({
     page,
   }) => {

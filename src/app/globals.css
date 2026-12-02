@@ -4,6 +4,9 @@
    색은 light-dark(라이트, 다크)로 쓴다. 다크는 data-theme="dark"이거나,
    data-theme가 없고 기기가 다크 모드일 때 적용된다 (SC-10). */
 
+/* 낮은 화면 (높이 640 미만): 로그인 화면이 버튼만 남기고 꾸밈을 숨긴다 (SC-02) */
+@custom-variant short (@media (height < 40rem));
+
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;
@@ -127,6 +130,9 @@
 
   /* 4. 움직임: 스켈레톤 깜박임 (토큰 5-6, 아래 @keyframes skeleton) */
   --animate-skeleton: skeleton 1.2s ease-in-out infinite;
+  /* 4. 움직임: 로그인 미리보기 칸 칠하기·막대 채우기 (토큰 4장). 지연은 칸마다 따로 준다 */
+  --animate-preview-tint: preview-tint 400ms ease-out both;
+  --animate-preview-fill: preview-fill 500ms ease-out both;
 }
 
 /* 3-1. 글꼴 묶음. 변수는 layout.tsx의 next/font가 html에 붙인다 */
@@ -223,5 +229,19 @@ html:has(dialog[open]) {
 @keyframes skeleton {
   50% {
     opacity: 0.5;
+  }
+}
+
+/* 로그인 미리보기 (토큰 4장): 빈 칸에서 tint 칸으로, 막대는 0에서 제 길이로 */
+@keyframes preview-tint {
+  from {
+    background-color: transparent;
+    color: var(--color-text03);
+  }
+}
+
+@keyframes preview-fill {
+  from {
+    transform: scaleX(0);
   }
 }
