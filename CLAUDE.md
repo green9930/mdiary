@@ -39,7 +39,7 @@ MVP 이후 검토할 항목(TODO)은 `docs/01-product/2026-10-17-02-product-brie
 
 패키지는 LTS 버전을 쓴다. 지원 정책이 있으면 지원 중인 메이저를, 없으면 최신 메이저를 쓴다. 메이저를 바꿀 때는 사용자와 정하고, 그 밖에는 패치만 올린다.
 
-- Node 24 (`.nvmrc`), pnpm 10 (`packageManager`)
+- Node 24 (`.nvmrc`), pnpm 12 (`packageManager`, 설정은 `pnpm-workspace.yaml`)
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript 6 (7은 typescript-eslint 미지원)
 - TanStack Query 5, Tailwind CSS 4, zod 4, ESLint 10
 - Prettier 3, Vitest 5, Testing Library, Playwright 1, lefthook 2

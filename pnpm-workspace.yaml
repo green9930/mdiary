@@ -1,0 +1,13 @@
+# 설치 스크립트를 실행해도 되는 패키지 (pnpm 11부터 package.json의 "pnpm" 칸 대신 여기서 읽는다)
+allowBuilds:
+  "@prisma/engines": true
+  "@tailwindcss/oxide": true
+  esbuild: true
+  lefthook: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+
+# 보안 패치가 들어간 버전으로 고정한다
+overrides:
+  postcss@8: ^8.5.26

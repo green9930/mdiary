@@ -9,7 +9,7 @@
 | 순서 | 명령                                    | 하는 일                                                                                     |
 | ---- | --------------------------------------- | ------------------------------------------------------------------------------------------- |
 | 1    | `nvm install && nvm use`                | `.nvmrc`의 Node 24를 설치하고 쓴다                                                          |
-| 2    | `corepack enable`                       | `package.json`에 적힌 pnpm 10을 쓰게 한다 (처음 한 번)                                      |
+| 2    | `corepack enable`                       | `package.json`에 적힌 pnpm 12를 쓰게 한다 (처음 한 번)                                      |
 | 3    | `pnpm install`                          | 패키지 설치. git hook(lefthook)과 Prisma 클라이언트도 함께 만든다                           |
 | 4    | Docker Desktop 실행                     | 로컬 DB를 띄우기 전에 켜 둔다                                                               |
 | 5    | `pnpm db:up`                            | 로컬 Postgres 18을 띄운다 (`mdiary_dev`·`mdiary_test`·`mdiary_e2e`). 준비될 때까지 기다린다 |
@@ -102,7 +102,7 @@ Neon development에는 이미 테이블과 개발 데이터가 있으므로 새 
 | `DIRECT_URL=<운영 직접 주소> pnpm db:deploy`                                        | 운영 Neon(`production`)에 마이그레이션을 적용한다. 스키마가 바뀐 커밋을 배포하기 전에 사용자가 직접 실행한다 |
 | `curl -H "Authorization: Bearer <CRON_SECRET>" https://<운영 주소>/api/cron/extend` | 정기 작업(계속 반복 연장)을 직접 한 번 부른다. 비밀값이 대화에 남지 않게 터미널에서 직접 실행한다            |
 
-- Vercel 환경 변수(Production): `DATABASE_URL`(풀링 주소)·`DIRECT_URL`(직접 주소)은 Neon `production`, 끝에 `sslmode=verify-full`. `BETTER_AUTH_URL`은 운영 주소. `BETTER_AUTH_SECRET`·`CRON_SECRET`은 개발과 다른 새 값. `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`. `E2E_TEST_LOGIN`은 넣지 않는다.
+- Vercel 환경 변수(Production): `DATABASE_URL`(풀링 주소)·`DIRECT_URL`(직접 주소)은 Neon `production`, 끝에 `sslmode=verify-full`. `BETTER_AUTH_URL`은 운영 주소. `BETTER_AUTH_SECRET`·`CRON_SECRET`은 개발과 다른 새 값. `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`. `E2E_TEST_LOGIN`은 넣지 않는다. `ENABLE_EXPERIMENTAL_COREPACK=1`을 넣어 `package.json`의 `packageManager`(pnpm 12)로 설치하게 한다.
 - Google Cloud 콘솔의 OAuth 클라이언트에 운영 리다이렉트 주소 `https://<운영 주소>/api/auth/callback/google`을 추가한다.
 - 함수 리전은 Neon과 같은 싱가포르(`sin1`), 정기 작업은 매일 한국 시간 새벽 3시(`0 18 * * *`, UTC)다 (`vercel.json`). Vercel Cron은 `CRON_SECRET`을 `Authorization` 헤더에 붙여 부른다.
 
