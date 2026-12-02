@@ -71,5 +71,6 @@
 - [x] pnpm 12로 올림 (`packageManager` `pnpm@12.22.0`, 설치 스크립트 허용 `allowBuilds`·`overrides`를 `package.json`의 `"pnpm"` 칸에서 `pnpm-workspace.yaml`로 옮김, Vercel `ENABLE_EXPERIMENTAL_COREPACK=1`)
 - [x] 6단계 회고 (`docs/06-retro/2026-12-02-01-retrospective.md`, 저장소 `README.md`와 스크린샷 `docs/images/readme/`)
 - [x] F13 CSV 내보내기 (SC-10 데이터 묶음 `ExportButton`·`useExportCsv`, `GET /api/export`·`server/exportService.ts`(오늘까지, 날짜·등록순), CSV 변환 `lib/exportUtils.ts`(BOM, 이스케이프, 수식 시작 글자 처리, 회차, 파일 저장 `saveBlobAsFile`), 파일 응답 `apiFetchBlob`, 문구 `EXPORT_TEXTS`·`EXPORT_RULES`)
+- [x] 링크 미리보기 (`app/opengraph-image.png`(1200×630, 흰 바탕에 로고·소개 문구), `metadata`에 `metadataBase`(`BETTER_AUTH_URL`)·`description`·`openGraph`·`twitter`)
 
 미뤄 둔 작업: 없음

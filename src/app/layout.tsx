@@ -6,7 +6,8 @@ import { cookies } from "next/headers";
 import InAppHistoryTracker from "@/components/layout/InAppHistoryTracker";
 import OfflineBanner from "@/components/layout/OfflineBanner";
 import ServiceWorkerRegister from "@/components/layout/ServiceWorkerRegister";
-import { APP_NAME, COOKIES } from "@/shared/sharedConstants";
+import { env } from "@/env";
+import { APP_NAME, COOKIES, LOGIN_TEXTS } from "@/shared/sharedConstants";
 import { BROWSER_BG_COLORS } from "@/shared/styleConstants";
 import { parseTheme } from "@/shared/theme";
 import QueryProvider from "@/states/tanstackQuery/QueryProvider";
@@ -31,7 +32,19 @@ const tenada = localFont({
 });
 
 export const metadata: Metadata = {
+  // 링크 미리보기(opengraph-image)의 주소를 절대 주소로 만든다
+  metadataBase: new URL(env.BETTER_AUTH_URL),
   title: APP_NAME.ko,
+  description: LOGIN_TEXTS.tagline,
+  openGraph: {
+    title: APP_NAME.ko,
+    description: LOGIN_TEXTS.tagline,
+    siteName: APP_NAME.ko,
+    locale: "ko_KR",
+    type: "website",
+  },
+  // 이미지는 opengraph-image를 같이 쓴다
+  twitter: { card: "summary_large_image" },
   // iOS 홈 화면에 추가했을 때 이름과 상태 표시줄 (아이콘은 app/apple-icon.png)
   appleWebApp: { capable: true, title: APP_NAME.ko, statusBarStyle: "default" },
 };
