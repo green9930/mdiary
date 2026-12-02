@@ -39,7 +39,7 @@
 
 - [x] F0-1 레이아웃·탭 바·다크 모드 기반 (`(tabs)` 레이아웃, `TabBar`, `PageHeader`, 화면 모드 쿠키, 탭별 마지막 주소 기억, [뒤로]는 앱 안 이동 기록이 없으면 달력으로)
 - [x] F0-2 공통 컴포넌트
-  - [x] F0-2a 기본 조각 (`Button`·`IconButton`·`Spinner`, `TextInput`·`TextArea`·`NumberInput`, `Segment`·`Chip`·`Checkbox`·`Radio`, `lib/text.ts`·`lib/cn.ts`, 견본 화면 `/dev/components`)
+  - [x] F0-2a 기본 조각 (`Button`·`IconButton`·`Spinner`, `TextInput`·`TextArea`·`NumberInput`, `Segment`·`Chip`·`Checkbox`·`Radio`, `lib/text.ts`·`lib/cn.ts`)
   - [x] F0-2b 겹쳐 뜨는 것·목록 (`BottomSheet`·`Dialog`·`Dropdown`, `ListItem`·`Badge`, 뒤로 가기 공통 처리 `useHistoryLayer`)
 - [x] F0-3 공통 상태 (`components/states/`의 스켈레톤·`LoadError`·`RefreshErrorBar`·`LoadMoreStatus`·`EmptyState`, `AlertDialog`, TanStack Query 연결 `states/tanstackQuery/`의 `QueryProvider`·`queryClient.ts`, 영역 상태 판단 `lib/queryView.ts`의 `getQueryView`)
 - [x] F1 로그인·세션 (SC-02 로그인 화면 `LoginForm`·`Logo`, 안내 문구 `lib/authUtils.ts`의 `handleLoginNotice`, 공통 요청 `api/apiClient.ts`의 `apiFetch`·`ApiError`, 401이면 QueryClient가 `/login?reason=expired`로, 임시 [로그아웃] `SignOutButton`)
@@ -66,8 +66,6 @@
   - [x] F12-2 첫 배포 (운영 주소 `https://dasseum.vercel.app`, Neon `production` 마이그레이션, Vercel 환경 변수·운영 브랜치 `renewal-main`, Google OAuth 운영 주소, 로그인·등록·수정·삭제·Cron 수동 호출·휴대폰 설치 확인)
   - [x] F12-3 구버전 데이터 이전·정리 (운영 계정에 1,431건 이전·대조 일치, 이전 코드·`firebase-admin`·이전용 변수 삭제, 데이터 아키텍처 10장은 결과만 남김)
 
-미뤄 둔 작업:
+- [x] 배포 뒤 모바일 QA 수정 (견본 화면 `/dev/components` 삭제·E2E를 실제 화면으로 옮김, 탭 화면 4개 헤더 상단 고정, 검색 제목 `SEARCH_TEXTS.title`)
 
-| 시점              | 작업                                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 견본 화면 삭제 시 | `/dev/components`를 없앨 때 로그인 없이 여는 처리도 지운다: `PATHS.devComponents`, `proxy.ts`의 통과 조건, `proxy.test.ts`의 해당 테스트 |
+미뤄 둔 작업: 없음

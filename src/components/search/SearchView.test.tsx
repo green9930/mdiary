@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -115,6 +115,20 @@ afterEach(() => {
 });
 
 describe("SearchView (화면 명세 SC-05)", () => {
+  it("상단 고정 헤더에 제목과 검색창을 둔다", () => {
+    mockServer();
+    renderView();
+
+    const header = screen.getByRole("banner");
+    expect(header).toHaveClass("sticky");
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "지출 내역 검색" }),
+    ).toBeVisible();
+    expect(within(header).getByRole("textbox", { name: "검색어" })).toBe(
+      input(),
+    );
+  });
+
   it("검색어 없이 들어오면 입력에 포커스하고 안내 문구를 보여준다. 기간은 최근 1년", () => {
     const fetch = mockServer();
     renderView();

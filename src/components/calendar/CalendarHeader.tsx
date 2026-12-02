@@ -39,7 +39,7 @@ const CalendarHeader = ({
   onOpenPicker,
 }: CalendarHeaderProps) => {
   return (
-    <header className="flex flex-col gap-1 px-4 pb-2">
+    <header className="sticky top-0 z-20 flex flex-col gap-1 bg-bg px-4 pb-2">
       <div className="flex h-13 items-center justify-between">
         <button
           type="button"

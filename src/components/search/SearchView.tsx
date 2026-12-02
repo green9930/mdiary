@@ -31,12 +31,7 @@ import { editExpensePath } from "@/lib/navigation";
 import { getQueryView } from "@/lib/queryView";
 import { convertSearchPeriod, toSearchKeyword } from "@/lib/searchUtils";
 import { SEARCH_RULES } from "@/shared/expenseConstants";
-import {
-  ARIA_LABELS,
-  PAGE_TITLES,
-  SEARCH_TEXTS,
-  UNITS,
-} from "@/shared/sharedConstants";
+import { ARIA_LABELS, SEARCH_TEXTS, UNITS } from "@/shared/sharedConstants";
 import { QUERY_RULES } from "@/states/tanstackQuery/queryConstants";
 import type { Period } from "@/types/expenseTypes";
 import CalendarIcon from "@/assets/icon_calendar.svg";
@@ -181,8 +176,10 @@ const SearchView = ({ today }: SearchViewProps) => {
 
   return (
     <main className="flex flex-col">
-      <h1 className="sr-only">{PAGE_TITLES.search}</h1>
-      <header className="px-4 pt-2">
+      <header className="sticky top-0 z-20 bg-bg px-4 pb-2">
+        <div className="flex h-13 items-center">
+          <h1 className="text-title-md">{SEARCH_TEXTS.title}</h1>
+        </div>
         <form role="search" onSubmit={submit}>
           <TextInput
             ref={inputRef}

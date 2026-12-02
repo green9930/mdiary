@@ -16,8 +16,6 @@ export const PATHS = {
   settings: "/settings",
   newExpense: "/expenses/new",
   login: "/login",
-  /** 공통 컴포넌트 견본. 로그인 없이 열린다 (휴대폰 확인용). 운영 빌드에서는 404 */
-  devComponents: "/dev/components",
 } as const;
 
 /** 화면 상태를 담는 URL 쿼리 이름 (화면 명세 공통 규약 · 상태를 URL에 둔다) */
@@ -198,6 +196,8 @@ export const STATS_TEXTS = {
 
 /** 검색 문구 (화면 명세 SC-05). 검색어는 앞뒤 공백을 지운 그대로 받는다 */
 export const SEARCH_TEXTS = {
+  /** 화면 제목 (탭 이름은 PAGE_TITLES.search) */
+  title: "지출 내역 검색",
   placeholder: "제목이나 내용 검색",
   /** 검색 전 안내 */
   guide: "제목이나 내용으로 검색할 수 있습니다.",

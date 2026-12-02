@@ -11,10 +11,6 @@ describe("redirectTarget (화면 명세 RT)", () => {
     );
   });
 
-  it("개발용 견본 화면은 세션이 없어도 그대로 둔다 (운영 빌드에서는 404)", () => {
-    expect(redirectTarget(url("/dev/components"), false)).toBeNull();
-  });
-
   it("세션이 있으면 그대로 둔다", () => {
     expect(redirectTarget(url("/calendar"), true)).toBeNull();
   });

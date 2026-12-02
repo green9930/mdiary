@@ -36,7 +36,7 @@ const SettingsView = ({ email, theme: savedTheme }: SettingsViewProps) => {
 
   return (
     <main className="flex flex-1 flex-col">
-      <header className="flex h-13 items-center px-4">
+      <header className="sticky top-0 z-20 flex h-13 items-center bg-bg px-4">
         <h1 className="text-title-md">{PAGE_TITLES.settings}</h1>
       </header>
       <div className="flex flex-1 flex-col gap-6 px-4 pt-2 pb-6">

@@ -79,3 +79,33 @@ test.describe("화면 모드 (SC-10)", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
   });
 });
+
+// 탭 화면 헤더는 바탕색이 있는 상단 고정이다. 스크롤한 내용이 화면 맨 위로 지나가지 않는다 (디자인 토큰 5-7)
+test.describe("탭 화면 상단 고정 헤더", () => {
+  test.beforeEach(async ({ page }) => {
+    await loginAsTestUser(page);
+  });
+
+  for (const path of ["/", "/categories", "/search", "/settings"]) {
+    test(`${path} 헤더는 스크롤해도 화면 맨 위에 남는다`, async ({ page }) => {
+      await page.goto(path, { waitUntil: "networkidle" });
+      // <main> 안의 <header>는 banner 역할이 아니라 태그로 찾는다
+      const header = page.locator("main > header");
+      const style = await header.evaluate((el) => {
+        const computed = getComputedStyle(el);
+        return {
+          position: computed.position,
+          top: computed.top,
+          background: computed.backgroundColor,
+        };
+      });
+      expect(style).toMatchObject({ position: "sticky", top: "0px" });
+      expect(style.background).not.toBe("rgba(0, 0, 0, 0)");
+
+      // 스크롤할 수 있는 화면이면 내려도 맨 위에 붙어 있다
+      await page.evaluate(() => window.scrollTo(0, 300));
+      const box = await header.boundingBox();
+      expect(box?.y).toBe(0);
+    });
+  }
+});

@@ -122,7 +122,7 @@ const CategoriesView = ({ today }: CategoriesViewProps) => {
   return (
     <main className="flex flex-col">
       <h1 className="sr-only">{PAGE_TITLES.categories}</h1>
-      <header className="flex h-13 items-center justify-between px-4">
+      <header className="sticky top-0 z-20 flex h-13 items-center justify-between bg-bg px-4">
         <PeriodDropdown
           period={period}
           thisMonth={thisMonth}
