@@ -19,7 +19,7 @@
 | D6  | 제목 추천 사용 횟수               | 반복 묶음은 1번으로 센다                                                                                |
 | D7  | ID                                | UUID v7                                                                                                 |
 | D8  | 검색 인덱스                       | 두지 않는다. 사용자·날짜 인덱스로 범위를 좁힌 뒤 부분 일치                                              |
-| D9  | 구버전 이전                       | Firebase Admin SDK 내보내기 스크립트 → 이전 스크립트로 새 계정에 넣는다                                 |
+| D9  | 구버전 이전                       | Firebase Admin SDK로 내보내 새 계정에 한 번 옮겼다 (10장)                                               |
 | D11 | 범위 수정에서 날짜의 달을 바꿀 때 | 이후 전체는 Δ개월 뒤로 밀고(끝 달 포함), 이 건부터 N개월은 달을 바꿀 수 없다. 앞 달로는 이번 건만 (5-3) |
 
 ## 2. 스택과 연결
@@ -418,13 +418,4 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 | `price`    | 숫자 문자열             | `amount` (정수로)                                               |
 | `username` | 표시 이름               | 본인 문서를 고르는 데만 쓴다                                    |
 
-**절차**
-
-1. 새 서비스에 Google로 가입한다 (이전 대상 계정 생성).
-2. **내보내기** (로컬에서 1번, `pnpm migrate:export`): Firebase Admin SDK로 `username == 본인 표시 이름`인 문서를 JSON으로 저장한다. 서비스 계정 키는 Firebase 콘솔에서 발급해 저장소 밖에 두고 경로를 `GOOGLE_APPLICATION_CREDENTIALS`로 넘긴다. 결과 JSON도 저장소 밖에 둔다 (저장소 안 경로는 거부한다).
-3. **확인 실행** (`pnpm migrate:import`, 기본 동작): 건수, 월별 합계, 변환하지 못한 문서를 출력하고 DB에 쓰지 않는다. 검증은 등록 요청과 같은 규칙(`createExpenseSchema`)이다: 금액이 숫자만 있는 문자열이 아니거나 범위 밖, 제목 없음·25자 초과, 내용 200자 초과, 날짜 형식 오류·2020년 이전, 모르는 카테고리. 개인 데이터라 제목·내용은 출력하지 않고 문서 id·날짜·오류 필드만 보여 준다.
-4. **이전** (`--apply --yes`): 변환하지 못한 문서가 하나라도 있으면 멈춘다 (JSON을 고친 뒤 다시 실행). 대상 DB는 `LEGACY_TARGET_DATABASE_URL`로만 정하고, `--yes`가 없으면 대상 DB 호스트·계정·건수만 보여 주고 멈춘다. 한 트랜잭션으로 넣는다. 모두 반복 없는 기록(`seriesId = null`)이다. 날짜순(같은 날은 내보낸 순서)으로 id(UUID v7)를 만든다. 대상 계정에 이미 기록이 있으면 멈춘다 (두 번 넣지 않기).
-5. **대조**: 이전 직후, 그리고 이전 뒤 확인 실행 때마다 구버전 JSON과 DB의 월별 건수·합계를 비교해 다른 달만 출력한다.
-6. 이전이 끝나면 구버전 Firebase 프로젝트를 닫거나 키를 교체한다 (구버전 `main` 브랜치에 `.env`가 커밋된 적이 있다).
-
-변환은 `src/lib/legacyUtils.ts`, 넣기·DB 합계는 `src/server/legacyImportService.ts`, 실행 진입점은 `scripts/migrate-legacy/`(`export.mts`, `import.mts`)에 둔다.
+**결과**: 2026-12-02 운영 계정에 1,431건을 모두 반복 없는 기록(`seriesId = null`)으로 옮겼다. 내보낸 문서 수·옮긴 건수·월별 건수·합계가 모두 일치했다. 이전 스크립트는 이전을 마친 뒤 지웠다.

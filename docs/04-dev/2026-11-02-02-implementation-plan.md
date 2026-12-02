@@ -60,17 +60,14 @@
 - [x] F10 404·오프라인·PWA
   - [x] F10-1 404·오프라인 (SC-11 `app/not-found.tsx`, 연결 상태 `useOnline`(TanStack Query `onlineManager`), 오프라인 띠 `OfflineBanner`(루트 레이아웃, 헤더 위에 겹쳐 띄움), 오프라인이면 등록·수정·범위 시트 [저장]·상세·범위 [삭제]·[탈퇴하기] 비활성, 문구 `OFFLINE_TEXTS`·`NOT_FOUND_TEXTS`)
   - [x] F10-2 PWA (`app/manifest.ts`, 아이콘 `app/favicon.ico`·`icon.svg`(연필)·`apple-icon.png`·`public/icons/`(primary 바탕 흰 연필, maskable 겸용), `metadata.appleWebApp`, `viewport.themeColor`(시스템 라이트·다크, 색 `BROWSER_BG_COLORS`), 서비스 워커 `public/sw.js`(오프라인 안내 `public/offline.html`만 저장, 운영 빌드에서만 `ServiceWorkerRegister`로 등록), `sw.js` 응답 헤더)
-- [x] F11 구버전 데이터 이전 (변환·월별 합계 `lib/legacyUtils.ts`(검증은 `createExpenseSchema`), 넣기·DB 합계 `server/legacyImportService.ts`(한 트랜잭션, 기존 기록이 있으면 멈춤), 실행 `scripts/migrate-legacy/export.mts`·`import.mts`(기본 확인 실행, `--apply --yes`, 월별 대조), 명령 `migrate:export`·`migrate:import`, 개발 의존성 `firebase-admin`)
-- [ ] F12 배포
-  - [x] F12-1 배포 준비 (`vercel.json`: 함수 리전 `sin1`, Cron `/api/cron/extend` 매일 한국 시간 새벽 3시, 운영 브랜치 외 빌드 안 함 `ignoreCommand`. `next.config.ts` 전체 보안 헤더, 배포 절차 명령어 문서 8장)
-  - [ ] F12-2 첫 배포 ← 다음
-  - [ ] F12-3 구버전 데이터 이전·정리
+- [x] F11 구버전 데이터 이전 (Firestore 내보내기·변환·한 트랜잭션 이전·월별 대조 스크립트. 이전을 마친 뒤 F12-3에서 지움)
+- [x] F12 배포
+  - [x] F12-1 배포 준비 (`vercel.json`: 함수 리전 `sin1`, Cron `/api/cron/extend` 매일 한국 시간 새벽 3시, 운영 브랜치 외 빌드 안 함 `ignoreCommand`. `next.config.ts` 전체 보안 헤더, 배포 절차 명령어 문서 7장)
+  - [x] F12-2 첫 배포 (운영 주소 `https://dasseum.vercel.app`, Neon `production` 마이그레이션, Vercel 환경 변수·운영 브랜치 `renewal-main`, Google OAuth 운영 주소, 로그인·등록·수정·삭제·Cron 수동 호출·휴대폰 설치 확인)
+  - [x] F12-3 구버전 데이터 이전·정리 (운영 계정에 1,431건 이전·대조 일치, 이전 코드·`firebase-admin`·이전용 변수 삭제, 데이터 아키텍처 10장은 결과만 남김)
 
 미뤄 둔 작업:
 
-| 시점              | 작업                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F12               | 운영 서비스에 Google로 가입한 뒤 구버전 데이터를 운영 DB에 이전한다 (`pnpm migrate:export` → `migrate:import` 확인 실행 → `--apply --yes`, 명령어 문서 7장)                                                                                                                                                                                                                                                                     |
-| F12               | 이전·대조가 끝나면 구버전 Firebase 프로젝트를 닫거나 키를 교체하고, 이전 코드를 지운다: `scripts/migrate-legacy/`, `src/lib/legacyUtils.ts`·테스트, `src/server/legacyImportService.ts`·테스트, `migrate:*` 명령, `firebase-admin`, `.env.example`·`.env`의 이전용 변수. 문서는 결과만 남긴다: 데이터 아키텍처 10장을 이전 결과(날짜, 건수)와 변환 규칙으로 줄이고, 명령어 문서 7장과 개발 준비 3-2의 이전용 변수 문장을 지운다 |
-| 견본 화면 삭제 시 | `/dev/components`를 없앨 때 로그인 없이 여는 처리도 지운다: `PATHS.devComponents`, `proxy.ts`의 통과 조건, `proxy.test.ts`의 해당 테스트                                                                                                                                                                                                                                                                                        |
-| 사용자            | `.env`의 Neon 주소 두 개를 `sslmode=verify-full`로 바꾸면 `pg`의 SSL 경고가 없어진다                                                                                                                                                                                                                                                                                                                                            |
+| 시점              | 작업                                                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 견본 화면 삭제 시 | `/dev/components`를 없앨 때 로그인 없이 여는 처리도 지운다: `PATHS.devComponents`, `proxy.ts`의 통과 조건, `proxy.test.ts`의 해당 테스트 |
