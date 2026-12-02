@@ -69,5 +69,6 @@
 - [x] 배포 뒤 모바일 QA 수정 (견본 화면 `/dev/components` 삭제·E2E를 실제 화면으로 옮김, 탭 화면 4개 헤더 상단 고정, 검색 제목 `SEARCH_TEXTS.title`)
 
 - [x] pnpm 12로 올림 (`packageManager` `pnpm@12.22.0`, 설치 스크립트 허용 `allowBuilds`·`overrides`를 `package.json`의 `"pnpm"` 칸에서 `pnpm-workspace.yaml`로 옮김, Vercel `ENABLE_EXPERIMENTAL_COREPACK=1`)
+- [x] 6단계 회고 (`docs/06-retro/2026-12-02-01-retrospective.md`, 저장소 `README.md`와 스크린샷 `docs/images/readme/`)
 
 미뤄 둔 작업: 없음
