@@ -250,6 +250,7 @@ Better Auth 기본 스키마(`user`, `session`, `account`, `verification`)를 Pr
 | SC-08 | 기록 1건 + 반복 정보            | 행 + 묶음(종류, 결제일, 계속 여부, 첫·마지막 행의 달, `seq`·`totalCount`, `installmentTotal`)                               |
 | SC-09 | 범위 미리보기                   | 5-6                                                                                                                         |
 | SC-10 | 이메일                          | 세션의 사용자                                                                                                               |
+| SC-10 | CSV 내보내기                    | 그 사용자의 `date <= 오늘(한국 시간)` 행 + 묶음(종류, 전체 회차, 계속 여부), `date, id` 오름차순                            |
 
 - 기간은 시작 달 1일 ~ 끝 달 말일. 검색 "전체 기간"은 2020년 1월 1일 ~ 이번 달 말일.
 - 대소문자 무시는 `ILIKE`가 맡는다. 일치 부분 강조와 "내용 일치 줄" 자르기는 클라이언트가 한다.
@@ -341,6 +342,7 @@ ALTER TABLE "Series"  ADD CONSTRAINT series_billing_day CHECK ("billingDay" BETW
 | 메서드 · 경로                 | 요청                                                                 | 응답                                                                       | 화면              |
 | ----------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------- |
 | `DELETE /api/me`              | –                                                                    | 204                                                                        | SC-10 탈퇴        |
+| `GET /api/export`             | –                                                                    | CSV 파일 (`text/csv`, 첨부 `dasseum-{날짜}.csv`)                           | SC-10 내보내기    |
 | `GET /api/calendar`           | `month=YYYY-MM`                                                      | `{ total, days: [{ date, total }] }`                                       | SC-03             |
 | `GET /api/expenses`           | `date=YYYY-MM-DD`                                                    | `{ items }` (등록 순, 페이지 없음)                                         | SC-03 하루 목록   |
 | `GET /api/expenses`           | `from`, `to`(YYYY-MM), `category?`, `sort=latest\|amount`, `cursor?` | `{ items, nextCursor }`                                                    | SC-04 목록        |

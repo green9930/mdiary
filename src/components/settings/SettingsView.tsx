@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import SignOutButton from "@/components/auth/SignOutButton";
 import Segment from "@/components/elements/Segment";
+import ExportButton from "@/components/settings/ExportButton";
 import WithdrawButton from "@/components/settings/WithdrawButton";
 import { applyTheme } from "@/lib/themeUtils";
 import {
@@ -25,7 +26,7 @@ const THEME_OPTIONS = THEMES.map((value) => ({
   label: THEME_TEXTS[value],
 }));
 
-// 설정 (화면 명세 SC-10): 계정 · 화면 모드 · [로그아웃] · 오른쪽 아래 [회원 탈퇴]
+// 설정 (화면 명세 SC-10): 계정 · 화면 모드 · 데이터([CSV로 내보내기]) · 화면 아래 [로그아웃]과 그 아래 [회원 탈퇴]
 const SettingsView = ({ email, theme: savedTheme }: SettingsViewProps) => {
   const [theme, setTheme] = useState(savedTheme);
 
@@ -53,9 +54,16 @@ const SettingsView = ({ email, theme: savedTheme }: SettingsViewProps) => {
             onValueChange={changeTheme}
           />
         </section>
-        <SignOutButton />
-        <div className="mt-auto flex justify-end">
-          <WithdrawButton />
+        <section className="flex flex-col gap-2">
+          <h2 className="text-body text-text02">{SETTINGS_TEXTS.data}</h2>
+          <ExportButton />
+        </section>
+        {/* 빈 영역을 위에 두고 화면 아래에 붙인다. 내용이 길어지면 맨 끝에 온다 */}
+        <div className="mt-auto flex flex-col gap-3">
+          <SignOutButton />
+          <div className="flex justify-end">
+            <WithdrawButton />
+          </div>
         </div>
       </div>
     </main>

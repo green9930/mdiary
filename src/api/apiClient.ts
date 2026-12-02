@@ -51,3 +51,11 @@ export const apiFetch = async <T>(
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 };
+
+/** 파일 응답(CSV 등)을 받는다. 오류 처리는 apiFetch와 같다 */
+export const apiFetchBlob = async (path: string): Promise<Blob> => {
+  const response = await fetch(path);
+  if (!response.ok)
+    throw new ApiError(response.status, await readCode(response));
+  return response.blob();
+};

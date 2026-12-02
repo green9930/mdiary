@@ -1,20 +1,15 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { deleteAccount } from "@/api/accountAPIs";
 import { isUnauthorized } from "@/api/apiClient";
 import Button from "@/components/elements/Button";
 import Checkbox from "@/components/elements/Checkbox";
 import AlertDialog from "@/components/overlays/AlertDialog";
 import Dialog from "@/components/overlays/Dialog";
+import { useDeleteAccount } from "@/hooks/useDeleteAccount";
 import { useOnline } from "@/hooks/useOnline";
-import { hardNavigate } from "@/lib/navigation";
-import type { LoginReasonType } from "@/shared/nextPath";
-import { BTN_TEXTS, DIALOG_TEXTS, PATHS } from "@/shared/sharedConstants";
-
-const WITHDRAWN: LoginReasonType = "withdrawn";
+import { BTN_TEXTS, DIALOG_TEXTS } from "@/shared/sharedConstants";
 
 // [회원 탈퇴] (화면 명세 SC-10, 와이어프레임 SC-10 ②~④).
 // 확인 다이얼로그에서 체크해야 [탈퇴하기]를 누를 수 있다
@@ -29,16 +24,16 @@ const WithdrawButton = () => {
     setOpen(true);
   };
 
-  const withdraw = useMutation({
-    mutationFn: deleteAccount,
-    // 페이지를 새로 불러와 화면에 남은 데이터를 버린다
-    onSuccess: () => hardNavigate(`${PATHS.login}?reason=${WITHDRAWN}`),
-    // 401은 QueryClient가 로그인으로 보내므로 알림을 띄우지 않는다
-    onError: (error) => {
-      setOpen(false);
-      if (!isUnauthorized(error)) setFailed(true);
-    },
-  });
+  const withdraw = useDeleteAccount();
+
+  const confirmWithdraw = () =>
+    withdraw.mutate(undefined, {
+      // 401은 QueryClient가 로그인으로 보내므로 알림을 띄우지 않는다
+      onError: (error) => {
+        setOpen(false);
+        if (!isUnauthorized(error)) setFailed(true);
+      },
+    });
   // 성공하면 페이지를 옮기는 동안에도 막아 둔다
   const deleting = withdraw.isPending || withdraw.isSuccess;
 
@@ -53,7 +48,7 @@ const WithdrawButton = () => {
         confirmLabel={BTN_TEXTS.withdrawConfirm}
         confirmVariant="danger"
         confirmDisabled={!checked || !online}
-        onConfirm={() => withdraw.mutate()}
+        onConfirm={confirmWithdraw}
         cancelLabel={BTN_TEXTS.cancel}
         onCancel={() => setOpen(false)}
         loading={deleting}

@@ -1488,8 +1488,11 @@
             <div class="ph-bd" style="gap:14px">
               <div class="wf-field"><span class="wf-label">계정</span><span>user@gmail.com <i class="c">1</i></span></div>
               <div class="wf-field"><span class="wf-label">화면 모드 <i class="c">2</i></span><div class="seg"><span class="on">시스템</span><span>라이트</span><span>다크</span></div></div>
-              <span class="wf-btn full">로그아웃 <i class="c">3</i></span>
-              <div style="margin-top:auto;text-align:right"><span class="wf-btn link" style="color:var(--sub)">회원 탈퇴 <i class="c">4</i></span></div>
+              <div class="wf-field"><span class="wf-label">데이터</span><span class="wf-btn full">CSV로 내보내기 <i class="c">10</i></span></div>
+              <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
+                <span class="wf-btn full">로그아웃 <i class="c">3</i></span>
+                <div style="text-align:right"><span class="wf-btn link" style="color:var(--sub)">회원 탈퇴 <i class="c">4</i></span></div>
+              </div>
             </div>
             <div class="ph-tab"><span>달력</span><span>카테고리</span><span><i class="plus">＋</i></span><span>검색</span><span class="on">설정</span></div>
           </div></div>
@@ -1511,6 +1514,9 @@
 
         <div class="fr"><div class="fr-l"><span class="kind err">ERROR</span>⑤ 로그아웃 실패</div>
           <div class="ph auto" style="height:320px"><div class="ph-scrim mid"><div class="dlg"><div class="dlg-t">로그아웃하기</div><div class="dlg-b">로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요. <i class="c">9</i></div><div class="dlg-f"><span class="wf-btn pri">확인</span></div></div></div></div></div>
+
+        <div class="fr"><div class="fr-l"><span class="kind err">ERROR</span>⑥ 내보내기 실패</div>
+          <div class="ph auto" style="height:320px"><div class="ph-scrim mid"><div class="dlg"><div class="dlg-t">내보내기</div><div class="dlg-b">내보내지 못했습니다. 잠시 후 다시 시도해 주세요. <i class="c">11</i></div><div class="dlg-f"><span class="wf-btn pri">확인</span></div></div></div></div></div>
       </div>
     </div>
     <div class="spec-wrap">
@@ -1518,15 +1524,24 @@
         <tr><th>No</th><th>요소</th><th>명세</th></tr>
         <tr><td><i class="c">1</i></td><td>계정</td><td>Google 이메일. 읽기 전용.</td></tr>
         <tr><td><i class="c">2</i></td><td>화면 모드</td><td>시스템 설정 따름(기본) / 라이트 / 다크. 이 기기에만 저장. 누르면 즉시 적용.</td></tr>
-        <tr><td><i class="c">3</i></td><td>[로그아웃]</td><td>확인 없이 실행 → <code>/login</code>. 실패하면 ⑤.
+        <tr><td><i class="c">3</i></td><td>[로그아웃]</td><td>화면 아래에 둔다(빈 영역은 위 묶음과의 사이에). 내용이 길어 스크롤이 생기면 맨 끝. 확인 없이 실행 → <code>/login</code>. 실패하면 ⑤.
           <div class="stl"><span class="tag">BTN</span><div class="stl-t"><span class="k">기본 상태</span><span>활성</span><span class="k">비활성</span><span>요청 중</span></div></div></td></tr>
-        <tr><td><i class="c">4</i></td><td>[회원 탈퇴]</td><td>화면 오른쪽 아래, 눈에 덜 띄는 텍스트 버튼. 누르면 ②.</td></tr>
+        <tr><td><i class="c">4</i></td><td>[회원 탈퇴]</td><td>[로그아웃] 아래 12px, 오른쪽 정렬. 눈에 덜 띄는 텍스트 버튼. 누르면 ②.</td></tr>
         <tr><td><i class="c">5</i></td><td>탈퇴 안내</td><td>문구 초안 <span class="cp">"계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다."</span></td></tr>
         <tr><td><i class="c">6</i></td><td>확인 체크</td><td>기본 꺼짐. 문구 <span class="cp">"위 내용을 확인했습니다."</span></td></tr>
         <tr><td><i class="c">7</i></td><td>[탈퇴하기]</td><td>성공: 세션 종료 → <code>/login?reason=withdrawn</code>. 진행 중에는 [취소]·[탈퇴하기] 모두 비활성, 다이얼로그를 닫을 수 없다 (③).
           <div class="stl"><span class="tag">BTN</span><div class="stl-t"><span class="k">기본 상태</span><span>비활성</span><span class="k">활성</span><span>확인 체크</span><span class="k">비활성</span><span>요청 중 · 오프라인</span></div></div></td></tr>
         <tr><td><i class="c">8</i></td><td>탈퇴 실패</td><td>[확인] 후 설정 화면 그대로. 데이터는 삭제되지 않은 상태여야 한다 (3단계: 탈퇴는 한 번에 처리). 문구 <span class="cp">"탈퇴하기" / "탈퇴하지 못했습니다. 잠시 후 다시 시도해 주세요."</span></td></tr>
         <tr><td><i class="c">9</i></td><td>로그아웃 실패</td><td>[확인] 후 설정 화면 그대로. 로그인 상태가 유지된다. 문구 <span class="cp">"로그아웃하기" / "로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요."</span></td></tr>
+        <tr><td><i class="c">10</i></td><td>[CSV로 내보내기]</td><td>
+          오늘(한국 시간)까지의 기록 전체를 CSV 파일 <code>dasseum-{날짜}.csv</code>로 받는다. 미리 만들어진 미래 반복 건은 넣지 않는다. 받는 동안 버튼에 로딩. 실패하면 ⑥.
+          <ul class="b">
+            <li>열: 날짜 · 카테고리(한글) · 제목 · 금액 · 내용 · 반복(없음/정기/할부) · 회차(할부·정기 N개월 <code>1/12</code>, 계속 반복 <code>3</code>). 날짜순, 같은 날은 등록순.</li>
+            <li>UTF-8 + BOM(엑셀 한글). 쉼표·따옴표·줄바꿈이 든 칸은 따옴표로 감싼다. 제목·내용이 <code>= + - @</code>로 시작하면 앞에 <code>'</code>를 붙인다(수식 실행 방지).</li>
+          </ul>
+          <div class="stl"><span class="tag">BTN</span><div class="stl-t"><span class="k">기본 상태</span><span>활성</span><span class="k">비활성</span><span>요청 중 · 오프라인</span></div></div>
+        </td></tr>
+        <tr><td><i class="c">11</i></td><td>내보내기 실패</td><td>[확인] 후 설정 화면 그대로. 문구 <span class="cp">"내보내기" / "내보내지 못했습니다. 잠시 후 다시 시도해 주세요."</span></td></tr>
       </table>
     </div>
   </div>
@@ -1568,6 +1583,7 @@
       <tr><td>v0.10</td><td>2026-11-24</td><td>선택 가능 연도를 2020년 1월 ~ 2099년 12월로 고정(가장 오래된 기록 기준 삭제). 기록 없는 과거 해로도 옮길 수 있게 함. SC-03 ⑥을 2020년 1월로, 검색 전체 기간 시작을 2020년 1월로 변경. SC-04 ⑧ 2020년에서 ‹ 비활성. page-spec 동기화.</td></tr>
       <tr><td>v0.11</td><td>2026-11-30</td><td>SC-03 하루 목록 요약, SC-04 기간·목록 요약, SC-05 결과 요약에서 <code>·</code> 구분을 빼고 합계를 primary 색으로 변경. SC-05 기간 지정 결과 없음 문구를 "해당 기간 내 '{검색어}' 검색 결과가 없습니다."로 변경(조사 없앰). SC-05 결과 요약에서 기간을 뺌. page-spec 동기화.</td></tr>
       <tr><td>v0.12</td><td>2026-12-01</td><td>SC-01 다른 탭에 갔다 돌아오면 검색 탭은 마지막 검색어를 유지하지 않고 기본 상태로 가도록 변경. SC-10 [회원 탈퇴]를 오른쪽 아래로 옮기고, 탈퇴 안내에서 기록 건수를 뺌. 오프라인 배너(SC-01 ④)를 헤더 위에 겹쳐 띄우도록 명시하고, 오프라인에서 앱을 처음 열 때의 안내 페이지(SC-01 ③) 추가. SC-11 문구 마침표를 명세에 맞춤. 탭 화면(SC-03·04·05·10) 헤더를 상단 고정으로 하고, SC-05에 제목 "지출 내역 검색" 추가(⑭). page-spec 동기화.</td></tr>
+      <tr><td>v0.13</td><td>2026-12-02</td><td>SC-10에 데이터 묶음과 [CSV로 내보내기](⑩), 내보내기 실패 알림(⑥, ⑪) 추가. [로그아웃]을 화면 아래로 옮기고 [회원 탈퇴]를 그 아래 12px에 둠. page-spec 동기화.</td></tr>
       <tr><td>v0.2</td><td>2026-10-21</td><td>결정 필요 항목 38건 반영(입력 규칙, 폼 검증을 [저장] 상시 활성 방식으로, 정렬은 펼침 메뉴, 기간 선택·검색·계산기·반복 범위 세부, 상태·오류 처리). page-spec 동기화, 로그인 소개 문구 반영.</td></tr>
     </table>
   </div>

@@ -67,4 +67,76 @@ test.describe("설정 (화면 명세 SC-10)", () => {
     const day = await page.request.get("/api/expenses?date=2038-01-10");
     expect(await day.json()).toEqual({ items: [] });
   });
+
+  test("CSV로 내보내면 오늘까지의 기록이 담긴 파일을 받는다", async ({
+    page,
+  }) => {
+    await loginAsTestUser(page);
+    const created = await page.request.post("/api/expenses", {
+      data: {
+        date: "2024-03-05",
+        title: "내보내기, 확인",
+        category: "FOOD",
+        amount: 4321,
+        content: "첫 줄\n둘째 줄",
+        repeat: { type: "none" },
+      },
+    });
+    expect(created.ok()).toBe(true);
+    const { id } = (await created.json()) as { id: string };
+
+    await page.goto("/settings", { waitUntil: "networkidle" });
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("button", { name: "CSV로 내보내기" }).click();
+    const download = await downloading;
+
+    expect(download.suggestedFilename()).toMatch(
+      /^dasseum-\d{4}-\d{2}-\d{2}\.csv$/,
+    );
+    const path = await download.path();
+    const text = (await import("node:fs")).readFileSync(path, "utf8");
+    expect(
+      text.startsWith("\uFEFF날짜,카테고리,제목,금액,내용,반복,회차\r\n"),
+    ).toBe(true);
+    expect(text).toContain(
+      '2024-03-05,식비,"내보내기, 확인",4321,"첫 줄\n둘째 줄",없음,\r\n',
+    );
+
+    await page.request.delete(`/api/expenses/${id}`, {
+      data: { scope: { type: "one" } },
+    });
+  });
+
+  test("[로그아웃]은 화면 아래에 두고, 12px 아래에 [회원 탈퇴]를 둔다", async ({
+    page,
+  }) => {
+    await loginAsTestUser(page);
+    await page.goto("/settings", { waitUntil: "networkidle" });
+    const exportBox = await page
+      .getByRole("button", { name: "CSV로 내보내기" })
+      .boundingBox();
+    const signOutBox = await page
+      .getByRole("button", { name: "로그아웃" })
+      .boundingBox();
+    const withdrawBox = await page
+      .getByRole("button", { name: "회원 탈퇴" })
+      .boundingBox();
+    const tabBarBox = await page.getByRole("navigation").boundingBox();
+    if (!exportBox || !signOutBox || !withdrawBox || !tabBarBox)
+      throw new Error("버튼이 보이지 않습니다");
+
+    // 빈 영역은 위 묶음과 [로그아웃] 사이에 둔다
+    expect(signOutBox.y - (exportBox.y + exportBox.height)).toBeGreaterThan(48);
+    // [로그아웃] 아래 12px에 [회원 탈퇴]. 회원 탈퇴는 누르는 영역(44px)이 보이는 글자보다 넓다
+    const withdrawText = await page
+      .getByRole("button", { name: "회원 탈퇴" })
+      .evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.round(withdrawText - (signOutBox.y + signOutBox.height))).toBe(
+      12,
+    );
+    // 탭 바 바로 위 (아래 여백 24px)
+    expect(
+      Math.round(tabBarBox.y - (withdrawBox.y + withdrawBox.height)),
+    ).toBeLessThanOrEqual(24);
+  });
 });

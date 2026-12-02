@@ -64,6 +64,7 @@ export const BTN_TEXTS = {
   apply: "적용",
   withdraw: "회원 탈퇴",
   withdrawConfirm: "탈퇴하기",
+  exportCsv: "CSV로 내보내기",
   home: "홈으로",
 } as const;
 
@@ -132,6 +133,23 @@ export const DIALOG_TEXTS = {
   withdrawBody: "계정과 지출 기록이 모두 삭제되며 되돌릴 수 없습니다.",
   withdrawCheck: "위 내용을 확인했습니다.",
   withdrawFailed: `탈퇴하지 못했습니다. ${RETRY_LATER}`,
+  /** CSV 내보내기 실패 (SC-10) */
+  exportTitle: "내보내기",
+  exportFailed: `내보내지 못했습니다. ${RETRY_LATER}`,
+} as const;
+
+/** CSV 내보내기 내용 (화면 명세 SC-10) */
+export const EXPORT_TEXTS = {
+  /** 머리 줄 */
+  headers: ["날짜", "카테고리", "제목", "금액", "내용", "반복", "회차"],
+  /** 반복 열 */
+  repeat: { none: "없음", RECURRING: "정기", INSTALLMENT: "할부" },
+} as const;
+
+/** CSV 내보내기 규칙 (화면 명세 SC-10) */
+export const EXPORT_RULES = {
+  /** 파일 이름: 내려받은 날(한국 시간) */
+  fileName: (date: string) => `dasseum-${date}.csv`,
 } as const;
 
 /** 오프라인 띠 문구 (화면 명세 공통 오류, 와이어프레임 SC-01 ②) */
@@ -148,6 +166,7 @@ export const NOT_FOUND_TEXTS = {
 export const SETTINGS_TEXTS = {
   account: "계정",
   theme: "화면 모드",
+  data: "데이터",
 } as const;
 
 /** 화면 모드 이름 (SC-10) */

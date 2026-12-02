@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import SettingsView from "@/components/settings/SettingsView";
 import { resetHistoryLayers } from "@/hooks/useHistoryLayer";
+import { saveBlobAsFile } from "@/lib/exportUtils";
 import { hardNavigate } from "@/lib/navigation";
 import { createQueryClient } from "@/states/tanstackQuery/queryClient";
 
@@ -15,14 +16,30 @@ vi.mock("@/lib/navigation", async (importOriginal) => ({
 vi.mock("@/lib/authClient", () => ({
   authClient: { signOut: vi.fn() },
 }));
+vi.mock("@/lib/exportUtils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/exportUtils")>()),
+  saveBlobAsFile: vi.fn(),
+}));
 
 interface ServerOptions {
   deleteFails?: boolean;
+  exportFails?: boolean;
 }
 
-const mockServer = ({ deleteFails = false }: ServerOptions = {}) =>
+const CSV = "\uFEFF날짜,카테고리,제목,금액,내용,반복,회차\r\n";
+
+const mockServer = ({
+  deleteFails = false,
+  exportFails = false,
+}: ServerOptions = {}) =>
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = new URL(String(input), "http://localhost");
+    if (url.pathname === "/api/export")
+      return exportFails
+        ? Response.json({ code: "INTERNAL" }, { status: 500 })
+        : new Response(CSV, {
+            headers: { "Content-Type": "text/csv; charset=utf-8" },
+          });
     if (url.pathname !== "/api/me")
       return Response.json({ code: "NOT_FOUND" }, { status: 404 });
     if (init?.method !== "DELETE")
@@ -184,5 +201,67 @@ describe("SettingsView (화면 명세 SC-10)", () => {
     await userEvent.click(dialogButton("확인"));
     await waitFor(() => expect(isClosed()).toBe(true));
     expect(hardNavigate).not.toHaveBeenCalled();
+  });
+
+  describe("CSV 내보내기", () => {
+    const exportButton = () =>
+      screen.getByRole("button", { name: "CSV로 내보내기" });
+
+    beforeEach(() => {
+      vi.useFakeTimers({
+        now: new Date("2026-12-02T00:00:00Z"),
+        toFake: ["Date"],
+      });
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("누르면 CSV를 받아 오늘 날짜 이름의 파일로 저장한다", async () => {
+      const fetch = mockServer();
+      renderView();
+
+      await userEvent.click(exportButton());
+
+      await waitFor(() => expect(saveBlobAsFile).toHaveBeenCalledOnce());
+      const [blob, fileName] = vi.mocked(saveBlobAsFile).mock.calls[0] ?? [];
+      expect(fileName).toBe("dasseum-2026-12-02.csv");
+      expect(await (blob as Blob).text()).toContain("날짜,카테고리,제목");
+      expect(String(fetch.mock.calls[0]?.[0])).toBe("/api/export");
+    });
+
+    it("받는 동안에는 버튼을 누를 수 없다", async () => {
+      vi.spyOn(globalThis, "fetch").mockImplementation(
+        () => new Promise(() => {}),
+      );
+      renderView();
+
+      await userEvent.click(exportButton());
+
+      expect(exportButton()).toBeDisabled();
+      expect(exportButton()).toHaveAttribute("aria-busy", "true");
+    });
+
+    it("실패하면 알림 다이얼로그, [확인]으로 닫는다", async () => {
+      mockServer({ exportFails: true });
+      renderView();
+
+      await userEvent.click(exportButton());
+
+      await waitFor(() =>
+        expect(openDialog()).toHaveTextContent(
+          "내보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        ),
+      );
+      expect(saveBlobAsFile).not.toHaveBeenCalled();
+      await userEvent.click(dialogButton("확인"));
+      await waitFor(() => expect(isClosed()).toBe(true));
+    });
+
+    it("오프라인이면 누를 수 없다", () => {
+      mockServer();
+      renderView();
+
+      act(() => onlineManager.setOnline(false));
+      expect(exportButton()).toBeDisabled();
+    });
   });
 });
